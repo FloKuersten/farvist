@@ -31,6 +31,8 @@ jobs:
         run: npm audit --omit=dev --audit-level=low
 
       - name: Release verification regressions
+        env:
+          PUPPETEER_EXECUTABLE_PATH: /opt/google/chrome/chrome
         run: |
           npm run check:release
           npm run check:preview
@@ -90,6 +92,9 @@ jobs:
 
       - name: Privacy-page claims match the site
         run: npm run check:privacy
+
+      - name: Product claims and copyable MIT notices
+        run: npm run check:product-claims
 
       - name: AI-kit text contrast (rendered, both themes)
         run: npm run check:ai-contrast

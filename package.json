@@ -1,6 +1,6 @@
 {
   "name": "farvist",
-  "version": "1.9.0",
+  "version": "1.9.1",
   "description": "A lightweight (~21 KB) glassmorphism CSS framework — frosted surfaces, neon glow, gradients, 42 components and dark/light themes. A drop-in alternative to Bootstrap and Tailwind.",
   "license": "MIT",
   "author": "FloKuersten",
@@ -73,6 +73,7 @@
     "check:skins": "node scripts/check-skins.mjs",
     "check:sass-api": "node scripts/check-sass-api.mjs",
     "check:privacy": "node scripts/check-privacy-claims.mjs",
+    "check:product-claims": "node scripts/check-product-claims.mjs && node --test scripts/check-product-claims.test.mjs",
     "check:ai-contrast": "node scripts/check-ai-contrast.mjs",
     "check:text-contrast": "node scripts/check-text-contrast.mjs",
     "check:nested-glass": "node scripts/check-nested-glass.mjs",

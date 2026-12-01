@@ -33,6 +33,7 @@ npm run check:theming
 npm run check:skins
 npm run check:sass-api
 npm run check:privacy
+npm run check:product-claims
 npm run check:ai-contrast
 npm run check:text-contrast
 npm run check:nested-glass
@@ -47,7 +48,9 @@ npm run check:templates
 npm run check:a11y
 ```
 
-The accessibility scan starts its own loopback server and audits every URL configured in `.pa11yci.json` with Pa11y and axe. For manual inspection, run `npm run preview`, then check the changed pages at desktop and mobile widths, including light and dark themes, motion preferences and changed interactions. The preview serves tracked public files only; add new public assets to Git before previewing them.
+The accessibility scan starts its own loopback server and audits every URL configured in `.pa11yci.json` with Pa11y and axe. It tests first-party content using the exact built release bytes for the starters' version-pinned CDN assets, so unpublished releases can be checked without changing their URLs or integrity attributes. AdSense initialization is blocked during this local audit; third-party ad creatives and frames are outside its scope. Missing or unexpected release assets fail the audit. After publication, run the live CDN verification described below.
+
+For manual inspection, run `npm run preview`, then check the changed pages at desktop and mobile widths, including light and dark themes, motion preferences and changed interactions. The preview serves tracked public files only; add new public assets to Git before previewing them.
 
 `build:all` produces the CSS builds, AI compatibility CSS, site CSS, catalog, agent references and template starters. Edit site styles in `scss/site/`; `build:site` compiles and prefixes `assets/home.css` and `assets/templates.css`. Site styles and scripts are excluded from the npm package. Edit the maintained demos in `examples/`; `build:templates` generates all nine `templates/starters/*.html` files with exact-version CDN assets, integrity hashes and embedded icons. Review and commit generated changes with their sources. Do not edit generated files by hand. Repeating the build should leave those outputs unchanged.
 
