@@ -2,6 +2,20 @@
 
 All notable changes to Farvist are documented here. Versions follow [SemVer](https://semver.org).
 
+## [1.9.1] — 2026-12-01
+
+### Documentation and licensing clarity
+- Reconcile the free block catalog with Farvist's existing MIT offering: document all ten blocks and remove obsolete paid-tier prices, early-access promises and premium-pack claims.
+- Preserve the legacy block-license URL with the complete MIT license, and include the license inside every block's copyable region.
+- Clarify that visible interface credit is optional while copyright and permission notices must accompany copies or substantial portions of the software. Label the pricing block's content as an example.
+- Add a product-claims gate covering inventory, license notices and contradictory sales or attribution claims.
+
+### Maintenance
+- Update locked development tooling and pinned GitHub Actions from reviewed Dependabot PRs #26 and #27.
+- Include the template stylesheet in the npm publishing workflow's generated-artifact freshness check.
+- Audit all ten block pages for accessibility, and make prepublication starter audits use the exact built CDN asset bytes. Keep third-party ad frames outside the local first-party audit and verify real CDN delivery after publication.
+- Refresh package references, site assets and downloadable template starters for 1.9.1. Framework APIs remain compatible with 1.9.0.
+
 ## Website update — 2026-11-14
 
 - Make all nine templates available as downloadable HTML starters with complete, copyable source and direct previews.

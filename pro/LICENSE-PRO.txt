@@ -1,22 +1,21 @@
-FARVISTRAP PRO — COMMERCIAL LICENSE (summary)
+MIT License
 
-This license covers the Farvist Pro assets (premium blocks, templates, theme
-packs and design files). The free Farvist framework is separate and remains
-under the MIT License.
+Copyright (c) 2026 Farvist
 
-WHAT YOU CAN DO
-  • Build unlimited end products (websites, apps, SaaS) for yourself or clients.
-  • Modify the Pro assets freely within your own products.
-  • Use them on the number of seats covered by your tier (Pro = 1 developer,
-    Team = up to 25 developers in one organization).
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
 
-WHAT YOU CAN'T DO
-  • Redistribute, resell or open-source the Pro assets as a competing component
-    library, template pack, theme or starter kit.
-  • Share your license or download with people outside your seat allowance.
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
 
-This is a plain-language summary, not the final legal text. Replace it with a
-reviewed commercial EULA (e.g. an adaptation of the Tailwind Plus / standard
-"single-product" digital-asset license) before you start selling.
-
-Copyright (c) 2026 Farvist. All rights reserved.
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.

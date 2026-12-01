@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <!--
-Farvist 1.9.0 - ai-addon starter
+Farvist 1.9.1 - ai-addon starter
 Farvist starter: ai-addon
 Source: https://farvist.com/examples/ai-addon.html
 Edit this HTML file to build your own interface. No repository checkout needed.
@@ -42,17 +42,17 @@ SOFTWARE.
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AI kit add-on — Farvist on an existing site</title>
   <meta name="description" content="Demo of dist/farvist-ai.css — the standalone AI-interface kit (~6 KB gzip) dropped into a page that already has its own styles. Chat, tool calls, diffs, prompt composer, no full framework." />
-  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/farvist@1.9.0/dist/farvist-ai.min.css" integrity="sha384-mNIaETZvg7uTorOHzKqLSOZ1WM5wtxbeqjci7AsEJFfCXIemU7D/MkQ8vkkF4YYI" crossorigin="anonymous" />
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/farvist@1.9.1/dist/farvist-ai.min.css" integrity="sha384-mNIaETZvg7uTorOHzKqLSOZ1WM5wtxbeqjci7AsEJFfCXIemU7D/MkQ8vkkF4YYI" crossorigin="anonymous" />
   <link rel="alternate" type="text/plain" title="Farvist for LLMs" href="https://farvist.com/llms.txt" />
-  <link rel="icon" href="https://cdn.jsdelivr.net/npm/farvist@1.9.0/assets/favicon.svg" type="image/svg+xml" />
-  <link rel="icon" href="https://cdn.jsdelivr.net/npm/farvist@1.9.0/assets/favicon-32.png" sizes="32x32" type="image/png" />
-  <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/npm/farvist@1.9.0/assets/apple-touch-icon.png" />
+  <link rel="icon" href="https://cdn.jsdelivr.net/npm/farvist@1.9.1/assets/favicon.svg" type="image/svg+xml" />
+  <link rel="icon" href="https://cdn.jsdelivr.net/npm/farvist@1.9.1/assets/favicon-32.png" sizes="32x32" type="image/png" />
+  <link rel="apple-touch-icon" href="https://cdn.jsdelivr.net/npm/farvist@1.9.1/assets/apple-touch-icon.png" />
   <meta name="theme-color" content="#f5f6f8" />
   <style>
     /* ============================================================
        Everything below simulates the HOST app's own stylesheet —
        a light product page that is NOT built with Farvist. The only
-       Farvist file on this page is https://cdn.jsdelivr.net/npm/farvist@1.9.0/dist/farvist-ai.min.css (the AI
+       Farvist file on this page is https://cdn.jsdelivr.net/npm/farvist@1.9.1/dist/farvist-ai.min.css (the AI
        kit). Note the kit inherits the host's font automatically.
        ============================================================ */
     * { box-sizing: border-box; }
@@ -257,6 +257,6 @@ SOFTWARE.
 
   <p class="page-note">This page loads <strong>only</strong> <code>dist/farvist-ai.css</code> (~6 KB gzip) + <code>assets/farvist.js</code> — no reset, no grid, no utilities. The kit assumes <code>box-sizing: border-box</code> (Tailwind and Bootstrap set this; here the host CSS does) and rem sizing against the browser-default 16px root. On a light host, wrap the UI in <code>data-theme="light"</code>. On a <strong>Tailwind v3</strong> host, also load <code>dist/farvist-ai-compat.css</code> after your Tailwind build — v3's un-layered preflight otherwise strips the kit's borders and button styling. A <strong>Bootstrap</strong> host needs it too, unconditionally: the kit’s buttons carry <code>class="btn"</code> and Bootstrap’s un-layered <code>.btn</code> overrides them. Tailwind v4 needs nothing. View source — the split between “host CSS” and the kit is commented. <a href="https://farvist.com/docs/#ai">Full AI-kit docs →</a></p>
 
-  <script src="https://cdn.jsdelivr.net/npm/farvist@1.9.0/assets/farvist.js" defer integrity="sha384-HRUcYRUoguAVdOQNQElYPwNJ7LytaHWfbUenU1+P78UXcfaXkd4CGflpdXh+rfmY" crossorigin="anonymous"></script>
+  <script src="https://cdn.jsdelivr.net/npm/farvist@1.9.1/assets/farvist.js" defer integrity="sha384-HRUcYRUoguAVdOQNQElYPwNJ7LytaHWfbUenU1+P78UXcfaXkd4CGflpdXh+rfmY" crossorigin="anonymous"></script>
 </body>
 </html>

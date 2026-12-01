@@ -1,11 +1,14 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { createHash } from 'node:crypto';
+import { EventEmitter } from 'node:events';
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync, symlinkSync } from 'node:fs';
 import { request } from 'node:http';
 import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
-import { auditPages } from './check-accessibility.mjs';
+import pa11y from 'pa11y';
+import { auditPages, releaseDependencies } from './check-accessibility.mjs';
 import { snapshotSite, startPreview } from './lib/site-preview.mjs';
 
 function fixture(t) {
@@ -87,17 +90,42 @@ test('accessibility runner preserves settings, checks every URL, and reports all
     chromeLaunchConfig: { headless: true } },
   urls: ['/', '/issues/', '/throws/', '/missing/'].map((path) => 'http://localhost:4000' + path) };
   const checked = [];
+  const allowedFonts = [];
   let closed = 0;
-  const browser = { close: async () => { closed++; } };
+  let pagesClosed = 0;
+  const pages = [];
+  const browser = {
+    close: async () => { closed++; },
+    newPage: async () => {
+      const page = Object.assign(new EventEmitter(), {
+        setCacheEnabled: async () => {}, setBypassServiceWorker: async () => {},
+        setRequestInterception: async () => {}, waitForNetworkIdle: async () => {},
+        close: async () => { pagesClosed++; },
+      });
+      pages.push(page);
+      return page;
+    },
+  };
   try {
     const report = await auditPages(config, site.origin, {
       launch: async (options) => { assert.deepEqual(options, config.defaults.chromeLaunchConfig); return browser; },
       audit: async (url, options) => {
         assert.equal(options.browser, browser);
+        assert.equal(options.page, pages.at(-1));
         assert.deepEqual(options.runners, ['axe']);
         assert.deepEqual(options.ignore, ['color-contrast']);
         assert.equal(options.standard, 'WCAG2AA');
         assert.equal(options.wait, 600);
+        // axe fetches CSS separately, and Google can negotiate TTF rather than
+        // WOFF2. Both must remain allowed without opening unrelated origins.
+        for (const [address, type] of [
+          ['https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap', 'fetch'],
+          ['https://fonts.gstatic.com/s/inter/v20/font-file.ttf', 'font'],
+        ]) options.page.emit('request', {
+          url: () => address, method: () => 'GET', resourceType: () => type,
+          continue: async () => { allowedFonts.push(address); },
+          abort: async () => { throw new Error('Valid font was blocked'); },
+        });
         const path = new URL(url).pathname;
         checked.push(path);
         if (path === '/throws/') throw new Error('Audit crashed');
@@ -111,6 +139,85 @@ test('accessibility runner preserves settings, checks every URL, and reports all
     assert.equal(report.errors, 2);
     assert.equal(report.results.length, 4);
     assert.equal(closed, 1);
+    assert.equal(pagesClosed, 3);
+    assert.equal(new Set(pages).size, 3, 'every Pa11y audit gets a fresh page');
+    assert.equal(allowedFonts.length, 6);
+  } finally { await site.close(); }
+});
+
+function releaseFixture() {
+  return new Map([
+    ['/dist/farvist.min.css', { type: 'text/css', body: Buffer.from('body { color: black; background: white; }') }],
+    ['/dist/farvist-ai.min.css', { type: 'text/css', body: Buffer.from('body { color: black; }') }],
+    ['/assets/farvist.js', { type: 'text/javascript', body: Buffer.from('window.releaseScriptLoaded = true;') }],
+    ['/assets/favicon.svg', { type: 'image/svg+xml', body: Buffer.from('<svg xmlns="http://www.w3.org/2000/svg"/>') }],
+    ['/assets/favicon-32.png', { type: 'image/png', body: Buffer.from('unused fixture') }],
+    ['/assets/apple-touch-icon.png', { type: 'image/png', body: Buffer.from('unused fixture') }],
+  ]);
+}
+
+test('release dependency map requires all built assets and only maps exact versioned URLs', () => {
+  const files = releaseFixture();
+  const dependencies = releaseDependencies(files, '1.2.3');
+  assert.equal(dependencies.size, 6);
+  assert.equal(dependencies.get('https://cdn.jsdelivr.net/npm/farvist@1.2.3/assets/farvist.js').body,
+    files.get('/assets/farvist.js').body);
+  for (const url of ['https://cdn.jsdelivr.net/npm/farvist@1/assets/farvist.js',
+    'https://cdn.jsdelivr.net/npm/farvist@1.2.3/assets/farvist.js?modified=1',
+    'https://cdn.jsdelivr.net/npm/farvist@1.2.3/private.txt']) assert.ok(!dependencies.has(url));
+  files.delete('/assets/farvist.js');
+  assert.throws(() => releaseDependencies(files, '1.2.3'), /Missing built release asset: assets\/farvist.js/);
+  assert.throws(() => releaseDependencies(releaseFixture(), '../private'), /ERR_ASSERTION|must match/);
+});
+
+test('real browser audit preserves SRI, blocks ads, and rejects broken or unexpected resources', { timeout: 120000 }, async () => {
+  const files = releaseFixture();
+  const cdn = 'https://cdn.jsdelivr.net/npm/farvist@1.2.3/';
+  const ad = 'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-6218580857599399';
+  const hash = (path) => createHash('sha384').update(files.get('/' + path).body).digest('base64');
+  const script = `<script src="${cdn}assets/farvist.js" integrity="sha384-${hash('assets/farvist.js')}" crossorigin="anonymous"></script>`;
+  const style = `<link rel="stylesheet" href="${cdn}dist/farvist.min.css" integrity="sha384-${hash('dist/farvist.min.css')}" crossorigin="anonymous">`;
+  const cases = {
+    valid: `${style}${script}<script async src="${ad}" crossorigin="anonymous"></script>`,
+    missing: '<script src="/assets/missing.js"></script>',
+    stale: `<script src="${cdn.replace('@1.2.3/', '@1.2.2/')}assets/farvist.js"></script>`,
+    unexpected: `<script src="${cdn}assets/unexpected.js"></script>`,
+    integrity: script.replace(hash('assets/farvist.js'), createHash('sha384').update('different bytes').digest('base64')),
+    thirdparty: '<script src="https://untrusted.invalid/unexpected.js"></script>',
+    violation: `${script}<button></button>`,
+  };
+  for (const [name, content] of Object.entries(cases)) {
+    files.set(`/${name}/index.html`, { type: 'text/html', body: Buffer.from(`<!doctype html><html lang="en"><head><title>Audit fixture</title><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg'/%3E">${content}</head><body><main><h1>Audit fixture</h1></main></body></html>`) });
+  }
+  const site = await startPreview({ files });
+  const responses = [];
+  const failures = [];
+  try {
+    const report = await auditPages({ defaults: { runners: ['axe'], standard: 'WCAG2AA', wait: 0, timeout: 15000 },
+      urls: Object.keys(cases).map((name) => `http://localhost:4000/${name}/`) }, site.origin, {
+      files, version: '1.2.3', log: () => {},
+      audit: async (url, options) => {
+        options.page.on('response', (response) => responses.push(response.url()));
+        options.page.on('requestfailed', (request) => failures.push(request.url()));
+        const result = await pa11y(url, options);
+        if (new URL(url).pathname === '/valid/') {
+          assert.equal(await options.page.evaluate(() => window.releaseScriptLoaded), true, 'actual SRI-pinned script executes');
+          assert.equal(await options.page.evaluate(() => getComputedStyle(document.body).backgroundColor), 'rgb(255, 255, 255)', 'actual SRI-pinned CSS applies');
+        }
+        return result;
+      },
+    });
+    assert.equal(report.passes, 1, JSON.stringify(report));
+    assert.equal(report.errors, 5, JSON.stringify(report));
+    assert.ok(report.issues > 0, 'a real accessibility violation must still be reported');
+    const resultFor = (name) => report.results.find((result) => new URL(result.url).pathname === `/${name}/`);
+    assert.match(resultFor('missing').error, /HTTP 404|Request failed/);
+    for (const name of ['stale', 'unexpected', 'thirdparty']) assert.match(resultFor(name).error, /Unexpected resource/);
+    assert.match(resultFor('integrity').error, /Request failed|integrity/i);
+    assert.ok(resultFor('violation').issues.some((issue) => /button-name/.test(issue.code)));
+    assert.ok(failures.includes(ad), 'the known ad bootstrap is aborted');
+    assert.ok(!responses.includes(ad), 'advertising never receives a response or initializes');
+    assert.ok(responses.includes(cdn + 'assets/farvist.js'), 'CDN URLs stay unchanged');
   } finally { await site.close(); }
 });
 
