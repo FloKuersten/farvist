@@ -8,6 +8,11 @@
 <body>
   <!-- Each select is measured by scripts/check-forced-colors.mjs. -->
   <main class="container py-5">
+    <button class="btn" id="action">Create</button>
+    <input class="form-control" id="field" aria-label="Name" />
+    <label class="switch"><input type="checkbox" id="switch" aria-label="Hints" /><span class="switch-track"></span><span class="switch-thumb"></span></label>
+    <div class="segmented"><input id="segment" type="radio" checked /><label for="segment">Preview</label></div>
+    <textarea id="composer" class="prompt-field" aria-label="Ask"></textarea>
     <select class="form-select" id="plain" aria-label="plain"><option>One</option><option>Two</option></select>
     <div class="input-group mt-3">
       <span class="input-group-text">Model</span>

@@ -17,10 +17,10 @@ A **CSS framework for glass interfaces**: frosted surfaces, neon accents, 42 com
 - ⚙️ **Auto-generated utilities** — spacing, display, flex, color, glow, gradient, sizing and more, produced by loops instead of hand-writing hundreds of rules.
 - 🧩 **42 glass components** — buttons, badges, alerts, cards, forms, navbar, plus modal, dropdown, tabs, accordion, tooltip, toast, progress, spinner, skeleton, switch, avatar, breadcrumb, pagination, table and chips.
 - 🎨 **Assets included** — a 55-icon SVG set (`currentColor`-driven), decorative SVGs (mesh, blob, grid, dots, logo) and a 10.3 KB (gzip) optional JS companion for the interactive bits.
-- 🖼️ **Nine ready-to-use templates** — preview, inspect/copy the complete source, or download a single HTML starter from the [template gallery](https://farvist.com/templates/). Each export includes embedded icons and exact-version CDN styles/scripts; save it as `index.html` and open it with an internet connection. The forms, chat, trading and other data are demonstrations; connect your own backend. Maintained demos live in `examples/`, with generated exports in `templates/starters/`.
+- 🖼️ **Ten ready-to-use templates** — preview, inspect/copy the complete source, or download a single HTML starter from the [template gallery](https://farvist.com/templates/), including the [dashboard](https://farvist.com/examples/dashboard.html) and [settings](https://farvist.com/examples/settings.html) app pages. Each export includes embedded icons and exact-version CDN styles/scripts; save it as `index.html` and open it with an internet connection. The forms, chat, trading and other data are demonstrations; connect your own backend. Maintained demos live in `examples/`, with generated exports in `templates/starters/`.
 - 📐 **12-column flexbox grid** with responsive columns and offsets.
 - 🪶 **~21 KB gzipped** (140 KB minified) — one file, all 42 components; Sass users can build just the partials they need.
-- 📦 **Three builds** — `farvist.min.css` (everything, ~21 KB gzip), `farvist-slim.min.css` (no AI kit, ~19 KB), and `farvist-ai.min.css` (~6.6 KB — **only the AI-interface kit**, made to add a chat/agent UI to a site already styled with Tailwind, Bootstrap or custom CSS).
+- 📦 **Three builds** — `farvist.min.css` (everything, ~21 KB gzip), `farvist-slim.min.css` (no AI kit, ~19 KB), and `farvist-ai.min.css` (~6.7 KB — **only the AI-interface kit**, made to add a chat/agent UI to a site already styled with Tailwind, Bootstrap or custom CSS).
 - 🦾 **Modern & accessible** — `@use`/`@forward` modules (no deprecated `@import`), `:focus-visible` rings, `prefers-reduced-motion` support, and a `@supports` fallback for browsers without `backdrop-filter`.
 
 ---
@@ -50,36 +50,126 @@ Or pull in the Sass source to theme it from the token maps (with `node_modules` 
 
 ### Start with one HTML file
 
-Save this as `index.html` and open it in a browser. The CSS and optional script use the same exact release:
+Save this as `index.html` and open it in a browser with an internet connection. It includes a mobile menu, theme switch, responsive cards and labeled profile fields. The CSS and companion script use the same exact release; there are no fonts, icons or project files to copy separately.
 
+<!-- app-quickstart:start -->
 ```html
 <!doctype html>
-<html lang="en" data-theme="dark">
-  <head>
-    <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>My first Farvist page</title>
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/farvist@1.9.1/dist/farvist.min.css">
-    <script src="https://cdn.jsdelivr.net/npm/farvist@1.9.1/assets/farvist.js" defer></script>
-  </head>
-  <body>
-    <main class="container py-5">
-      <div class="card">
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My workspace</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/farvist@1.10.0/dist/farvist.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/farvist@1.10.0/assets/farvist.js" defer></script>
+  <style>
+  :root {
+    --fv-primary: #2563eb;
+    --fv-primary-text: #93c5fd;
+    --fv-primary-contrast: #ffffff;
+    --fv-accent: #a78bfa;
+  }
+  [data-theme="light"] { --fv-primary-text: #1d4ed8; }
+  @media (forced-colors: active) {
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+    .card { border: 1px solid CanvasText; }
+  }
+</style>
+  <noscript><style>.navbar-nav { display: flex; } .navbar-toggle, [data-fv-theme-toggle] { display: none; }</style></noscript>
+</head>
+<body>
+<a class="skip-link" href="#app-main">Skip to content</a>
+<nav class="navbar" aria-label="Primary">
+  <a class="navbar-brand" href="#app-main">Workspace</a>
+  <button class="navbar-toggle" type="button" data-fv-nav-toggle
+    aria-controls="app-nav" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggle-icon" aria-hidden="true"></span>
+  </button>
+  <ul class="navbar-nav" id="app-nav" role="list">
+    <li><a class="nav-link active" href="#projects" aria-current="location">Projects</a></li>
+    <li><a class="nav-link" href="#profile">Profile</a></li>
+    <li><button class="btn btn-glass btn-sm" type="button" data-fv-theme-toggle>Toggle light / dark</button></li>
+  </ul>
+</nav>
+<main id="app-main" tabindex="-1" class="container py-5">
+  <h1 class="h2 mb-2">Your workspace</h1>
+  <p class="text-muted mb-4">A place to plan your next project.</p>
+<section id="projects" aria-labelledby="projects-title" class="mb-5">
+  <h2 id="projects-title" class="h3 mb-3">Projects</h2>
+  <div class="row gy-3">
+    <div class="col-12 col-md-6">
+      <article class="card h-100" aria-labelledby="project-site-title">
         <div class="card-body">
-          <span class="badge badge-soft-primary mb-3">Built with Farvist</span>
-          <h1 class="card-title">Your next interface starts here.</h1>
-          <p class="card-text">Frosted glass, responsive utilities and your brand colors.</p>
-          <button class="btn btn-primary" type="button" data-fv-theme-toggle>
-            Toggle light / dark
-          </button>
+          <span class="badge badge-soft-success mb-2">In progress</span>
+          <h3 id="project-site-title" class="card-title h4">Website refresh</h3>
+          <p class="card-text">Review the next iteration with your team.</p>
+          <details class="accordion-item">
+            <summary>Website next steps</summary>
+            <div class="accordion-body">Review navigation, labels and the mobile layout.</div>
+          </details>
+        </div>
+      </article>
+    </div>
+    <div class="col-12 col-md-6">
+      <article class="card h-100" aria-labelledby="project-guide-title">
+        <div class="card-body">
+          <span class="badge badge-soft-info mb-2">Planning</span>
+          <h3 id="project-guide-title" class="card-title h4">Team handbook</h3>
+          <p class="card-text">Make everyday decisions easier to find.</p>
+          <details class="accordion-item">
+            <summary>Handbook next steps</summary>
+            <div class="accordion-body">Gather topics and assign a reviewer.</div>
+          </details>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>
+<section id="profile" aria-labelledby="profile-title">
+  <h2 id="profile-title" class="h3 mb-3">Profile</h2>
+  <form class="card" method="post" aria-describedby="profile-note">
+    <div class="card-body">
+      <p id="profile-note" class="form-text mb-3">Preview only. Saving is unavailable until an application connects this form.</p>
+      <div class="row gy-3">
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="profile-name">Display name</label>
+          <input class="form-control" id="profile-name" name="displayName" autocomplete="name" required maxlength="80">
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="profile-email">Email</label>
+          <input class="form-control" id="profile-email" name="email" type="email" autocomplete="email" required aria-describedby="profile-email-help">
+          <p id="profile-email-help" class="form-text">Use the address for your workspace account.</p>
         </div>
       </div>
-    </main>
-  </body>
+      <button class="btn btn-primary mt-3" type="submit" disabled>Save profile (preview)</button>
+    </div>
+  </form>
+</section>
+</main>
+</body>
 </html>
 ```
+<!-- app-quickstart:end -->
 
-Remove the script if you only need styles. `farvist@1.9.1` stays on this release; `farvist@1` follows updates within major version 1. Use an exact version when you want to review updates before adopting them.
+The mobile menu and theme switch require the companion script. Cards, labels and native expandable details work without it. Profile saving is disabled: this is a frontend starter, with no account service, database, payments or AI backend. Connect your application's handlers before enabling save. For offline use, copy the stylesheet and script into your project and serve them locally.
+
+An exact CDN version stays on that release; `farvist@1` follows updates within major version 1. Use an exact version when you want to review updates before adopting them. This quickstart is generated from the same `app-starter` recipe that AI builders consume.
+
+### Compose reusable app patterns
+
+Use the [copy-ready app recipes](https://farvist.com/docs/#app-patterns) or read `recipes` in [ai-context.json](ai-context.json). Each new recipe declares its supported builds, JavaScript requirement and application integration work.
+
+| Recipe | Start with |
+| --- | --- |
+| `app-navigation` | A skip link, named navigation, mobile menu and light/dark toggle |
+| `project-card-grid` | Responsive cards, heading structure, visible status and native details |
+| `labeled-settings-form` | Visible labels, autocomplete, help text and a disabled preview save |
+| `app-theme-tokens` | Runtime brand colors for dark/light and a forced-colors focus outline |
+| `app-starter` | The complete page assembled from these four patterns |
+
+Keep the skip-link destination, labels and ARIA references connected when renaming IDs. Preserve focus rings and native controls; verify the result with a keyboard at narrow widths and zoom, in dark/light themes, with reduced motion and forced colors. Farvist's built-in motion rules cover its own effects; custom animations need their own reduced-motion alternative. Check contrast again after changing brand tokens. These patterns help you start; they do not certify an application's accessibility.
+
+Run `npx farvist check index.html` to check class names and supported integration pitfalls. Then test the actual navigation, forms and backend separately.
 
 ### Choose your build
 
@@ -87,11 +177,11 @@ Choose one main stylesheet for your page. Shared components use the same class n
 
 | Your project | Stylesheet | Gzip |
 | --- | --- | --- |
-| A new site or app using the full framework | `farvist.min.css` — all 42 components, layout, utilities and backgrounds | 21.3 KB |
-| A site without chat or agent interfaces | `farvist-slim.min.css` — full framework minus the 11 AI components | 19.2 KB |
-| An existing site adding chat or agent interfaces | `farvist-ai.min.css` — AI kit plus supporting buttons, avatars, icons and toasts | 6.6 KB |
+| A new site or app using the full framework | `farvist.min.css` — all 42 components, layout, utilities and backgrounds | 21.4 KB |
+| A site without chat or agent interfaces | `farvist-slim.min.css` — full framework minus the 11 AI components | 19.3 KB |
+| An existing site adding chat or agent interfaces | `farvist-ai.min.css` — AI kit plus supporting buttons, avatars, icons and toasts | 6.7 KB |
 
-Measured from the v1.9.1 files using gzip (1 KB = 1,024 bytes). The optional JavaScript is 10.3 KB gzip and has no runtime dependencies. Run `npm run check:size` in a repository checkout to check the CSS sizes and budgets.
+Measured from the v1.10.0 files using gzip (1 KB = 1,024 bytes). The optional JavaScript is 10.3 KB gzip and has no runtime dependencies. Run `npm run check:size` in a repository checkout to check the CSS sizes and budgets.
 
 **Adding the AI kit to an existing framework:** keep your host's reset, layout and utilities. The kit assumes `box-sizing: border-box` and a 16px root font size. On a light page, wrap its UI in `data-theme="light"`. Bootstrap and Tailwind v3 also need `farvist-ai-compat.css` (1.2 KB gzip) after the host stylesheet and AI kit; Tailwind v4's layered preflight needs no compat file. [Integration example](https://farvist.com/examples/ai-addon.html).
 

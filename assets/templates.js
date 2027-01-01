@@ -8,6 +8,7 @@
     'ai-cluster': 'AI cluster console',
     saas: 'SaaS landing',
     dashboard: 'Dashboard',
+    settings: 'Workspace settings',
     auth: 'Sign in / sign up',
     'ai-addon': 'AI kit on an existing site',
     portfolio: 'Portfolio',

@@ -64,8 +64,147 @@ for (const m of css.matchAll(/var\(--fv-([\w-]+)\s*[,)]/g)) {
   }
 }
 
+// App-building recipes are also the source for the human quickstart/docs snippets.
+// Keep their integration contract beside the HTML so copying a form does not
+// imply that authentication, persistence or a backend is included.
+const appNavigation = {
+  name: 'app-navigation', title: 'Responsive navigation', builds: ['full', 'slim'], requiresJs: true,
+  description: 'Responsive application navigation with a skip link, current location and a light/dark switch.',
+  integration: 'Load farvist.js for the mobile menu and theme switch. Keep one main#app-main target with tabindex="-1"; update aria-current when the route changes. Rename IDs and matching references when reusing this block.',
+  html: `<a class="skip-link" href="#app-main">Skip to content</a>
+<nav class="navbar" aria-label="Primary">
+  <a class="navbar-brand" href="#app-main">Workspace</a>
+  <button class="navbar-toggle" type="button" data-fv-nav-toggle
+    aria-controls="app-nav" aria-expanded="false" aria-label="Toggle navigation">
+    <span class="navbar-toggle-icon" aria-hidden="true"></span>
+  </button>
+  <ul class="navbar-nav" id="app-nav" role="list">
+    <li><a class="nav-link active" href="#projects" aria-current="location">Projects</a></li>
+    <li><a class="nav-link" href="#profile">Profile</a></li>
+    <li><button class="btn btn-glass btn-sm" type="button" data-fv-theme-toggle>Toggle light / dark</button></li>
+  </ul>
+</nav>`,
+};
+const projectCards = {
+  name: 'project-card-grid', title: 'Project cards', builds: ['full', 'slim'], requiresJs: false,
+  description: 'Two responsive project cards with heading structure, visible status text and native expandable details.',
+  integration: 'Replace sample content with application data. Native details/summary works without JavaScript; keep actions as links or buttons instead of making the entire card clickable.',
+  html: `<section id="projects" aria-labelledby="projects-title" class="mb-5">
+  <h2 id="projects-title" class="h3 mb-3">Projects</h2>
+  <div class="row gy-3">
+    <div class="col-12 col-md-6">
+      <article class="card h-100" aria-labelledby="project-site-title">
+        <div class="card-body">
+          <span class="badge badge-soft-success mb-2">In progress</span>
+          <h3 id="project-site-title" class="card-title h4">Website refresh</h3>
+          <p class="card-text">Review the next iteration with your team.</p>
+          <details class="accordion-item">
+            <summary>Website next steps</summary>
+            <div class="accordion-body">Review navigation, labels and the mobile layout.</div>
+          </details>
+        </div>
+      </article>
+    </div>
+    <div class="col-12 col-md-6">
+      <article class="card h-100" aria-labelledby="project-guide-title">
+        <div class="card-body">
+          <span class="badge badge-soft-info mb-2">Planning</span>
+          <h3 id="project-guide-title" class="card-title h4">Team handbook</h3>
+          <p class="card-text">Make everyday decisions easier to find.</p>
+          <details class="accordion-item">
+            <summary>Handbook next steps</summary>
+            <div class="accordion-body">Gather topics and assign a reviewer.</div>
+          </details>
+        </div>
+      </article>
+    </div>
+  </div>
+</section>`,
+};
+const settingsForm = {
+  name: 'labeled-settings-form', title: 'Profile form', builds: ['full', 'slim'], requiresJs: false,
+  description: 'Labeled profile fields with autocomplete, help text and a clearly disabled persistence action.',
+  integration: 'Frontend-only. Save is disabled until you connect a submit handler and authorized backend. Prevent the native submit in a client-side handler, validate on the server, associate errors with aria-describedby and aria-invalid, and announce confirmed results in a status region. Never put secrets in a GET query.',
+  html: `<section id="profile" aria-labelledby="profile-title">
+  <h2 id="profile-title" class="h3 mb-3">Profile</h2>
+  <form class="card" method="post" aria-describedby="profile-note">
+    <div class="card-body">
+      <p id="profile-note" class="form-text mb-3">Preview only. Saving is unavailable until an application connects this form.</p>
+      <div class="row gy-3">
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="profile-name">Display name</label>
+          <input class="form-control" id="profile-name" name="displayName" autocomplete="name" required maxlength="80">
+        </div>
+        <div class="col-12 col-md-6">
+          <label class="form-label" for="profile-email">Email</label>
+          <input class="form-control" id="profile-email" name="email" type="email" autocomplete="email" required aria-describedby="profile-email-help">
+          <p id="profile-email-help" class="form-text">Use the address for your workspace account.</p>
+        </div>
+      </div>
+      <button class="btn btn-primary mt-3" type="submit" disabled>Save profile (preview)</button>
+    </div>
+  </form>
+</section>`,
+};
+const appTheme = {
+  name: 'app-theme-tokens', title: 'Theme and focus', builds: ['full', 'slim'], requiresJs: false,
+  description: 'Runtime brand tokens for dark/light surfaces, with a system-color keyboard focus outline in forced-colors mode.',
+  integration: 'Load after Farvist. Dark is the default; data-theme="light" selects light mode. Check custom palette contrast in both themes. Keep the framework reduced-motion behavior; any custom animation needs its own prefers-reduced-motion alternative. Forced colors may remove glass and shadows: retain borders, text and focus outlines.',
+  html: `<style>
+  :root {
+    --fv-primary: #2563eb;
+    --fv-primary-text: #93c5fd;
+    --fv-primary-contrast: #ffffff;
+    --fv-accent: #a78bfa;
+  }
+  [data-theme="light"] { --fv-primary-text: #1d4ed8; }
+  @media (forced-colors: active) {
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+    .card { border: 1px solid CanvasText; }
+  }
+</style>`,
+};
+const appStarter = {
+  name: 'app-starter', builds: ['full'], requiresJs: true,
+  description: 'A complete single-file workspace composed from the navigation, card, labeled-form and token recipes.',
+  integration: 'Save as index.html and open with an internet connection for the pinned CDN assets. Navigation, theme toggle and details work locally; profile saving is deliberately disabled. No accounts, routing service, database, payments or AI backend are included. For offline use, serve the CSS and JS from your own site.',
+  html: `<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>My workspace</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/farvist@${pkg.version}/dist/farvist.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/farvist@${pkg.version}/assets/farvist.js" defer></script>
+  ${appTheme.html}
+  <noscript><style>.navbar-nav { display: flex; } .navbar-toggle, [data-fv-theme-toggle] { display: none; }</style></noscript>
+</head>
+<body>
+${appNavigation.html}
+<main id="app-main" tabindex="-1" class="container py-5">
+  <h1 class="h2 mb-2">Your workspace</h1>
+  <p class="text-muted mb-4">A place to plan your next project.</p>
+${projectCards.html}
+${settingsForm.html}
+</main>
+</body>
+</html>`,
+};
+const appBuilder = {
+  recipeNames: [appNavigation.name, projectCards.name, settingsForm.name, appTheme.name],
+  starter: appStarter.name,
+  workflow: [
+    'Pick the full build for a standalone app, or slim when no AI-interface components are needed. The AI-only add-on has no grid or utilities for these app recipes.',
+    'Copy the app-starter or compose the individual recipes; preserve labels, unique IDs, landmarks, native controls and visible status text.',
+    'Change --fv-* tokens and test both dark and light. Keep focus rings and keyboard order; check 360px layouts, zoom, reduced motion and forced colors.',
+    'Connect application routes and authorized backend handlers explicitly. Farvist supplies presentation and optional DOM interactions, not authentication or persistence.',
+    'Run npx farvist check on your files, then exercise the actual UI. The class validator does not establish accessibility or backend security.',
+  ],
+};
+
 // Copy-paste recipes — whole sections an assistant can assemble pages from.
 const recipes = [
+  appStarter, appNavigation, projectCards, settingsForm, appTheme,
   { name: 'navbar', html: '<nav class="navbar sticky-top"><a class="navbar-brand" href="#">◆ Brand</a><button class="navbar-toggle" data-fv-nav-toggle aria-label="Menu"><span class="navbar-toggle-icon"></span></button><ul class="navbar-nav" id="nav" role="list"><li><a class="nav-link active" href="#">Home</a></li><li><a class="nav-link" href="#">Docs</a></li><li><button class="btn btn-glass btn-sm" data-fv-theme-toggle aria-label="Theme">\u{1F319}</button></li></ul></nav>' },
   { name: 'hero', html: '<header class="container text-center" style="padding-block:6rem"><h1 class="fs-5xl fw-black mb-3">Build something <span class="text-gradient">glassy</span></h1><p class="fs-xl text-muted mx-auto mb-5" style="max-width:40rem">A one-line tagline that sells it.</p><div class="d-flex gap-3 justify-content-center flex-wrap"><a class="btn btn-gradient-primary btn-lg" href="#">Get started</a><a class="btn btn-glass btn-lg" href="#">Docs</a></div></header>' },
   { name: 'login-card', html: '<div class="container" style="max-width:26rem;padding-block:4rem"><div class="card glass-strong"><div class="card-body"><h1 class="h3 mb-4 text-center">Sign in</h1><form><label class="form-label" for="email">Email</label><input class="form-control mb-3" id="email" type="email"><label class="form-label" for="pw">Password</label><input class="form-control mb-4" id="pw" type="password"><button class="btn btn-gradient-primary btn-block" type="submit">Sign in</button></form></div></div></div>' },
@@ -199,8 +338,12 @@ const out = {
     cdn: 'https://cdn.jsdelivr.net/npm/farvist@1/dist/farvist.min.css',
     js: 'https://cdn.jsdelivr.net/npm/farvist@1/assets/farvist.js',
     npm: 'npm i farvist',
+    imports: "import 'farvist/dist/farvist.min.css';\nimport 'farvist/assets/farvist.js'; // optional browser companion",
+    consumerNote: 'Use these imports in an existing bundler application. Farvist does not create an app or provide a dev server. In SSR apps, load the companion on the client and call Farvist.enhance() after mounting interactive DOM.',
+    repositoryDevelopment: 'To work on Farvist itself: clone the repository, use Node.js 24, run npm ci then npm run build:all. npm run dev is a build alias; npm run preview serves the repository site.',
     builds,
   },
+  appBuilder,
   totals: { classes: classes.length, components: components.length, icons: iconNames.length, recipes: recipes.length, skins: skinNames.length, tokens: Object.keys(tokens).length, optionalTokens: Object.keys(optionalTokens).length },
   skins: { usage: '<html data-theme="NAME"> or Farvist.theme("NAME") — prebuilt AA-gated theme packs; "dawn" is a light skin. Default (no attribute) is the dark glass theme.', names: skinNames },
   tokens: { usage: 'Every design token, with its default. Override any of them on :root (or a [data-theme] block) and the whole framework follows at runtime — gradients, glows, meshes, hover states included. No build step. The optional tokens have no :root default — they exist purely as override hooks (each falls back to a sensible compiled value).', values: tokens, optional: optionalTokens },
@@ -230,6 +373,13 @@ L.push(`<link rel="stylesheet" href="${out.install.cdn}">`);
 L.push(`<script src="${out.install.js}" defer></script> <!-- optional, for modal/tabs/toast/theme -->`);
 L.push('```');
 L.push(`Or: \`${out.install.npm}\`. Dark theme by default — give the page a rich background so the glass reads.`);
+L.push('```js', out.install.imports, '```');
+L.push(out.install.consumerNote);
+L.push(out.install.repositoryDevelopment);
+L.push('');
+L.push('## Build an app from recipes');
+for (const step of appBuilder.workflow) L.push(`- ${step}`);
+L.push(`Start with \`${appBuilder.starter}\`; reusable blocks: ${appBuilder.recipeNames.join(', ')}.`);
 L.push('');
 L.push('Three builds (swap the filename in the CDN URL):');
 for (const b of builds) L.push(`- \`${b.file}\` (~${b.gzipKb} KB gzip) — ${b.contents}`);
@@ -277,6 +427,9 @@ L.push('');
 L.push('## Recipes — copy-paste whole sections');
 for (const r of recipes) {
   L.push(`### ${r.name}`);
+  if (r.description) L.push(r.description);
+  if (r.builds) L.push(`Builds: ${r.builds.join(', ')}. Companion JS required: ${r.requiresJs ? 'yes' : 'no'}.`);
+  if (r.integration) L.push(r.integration);
   L.push('```html');
   L.push(r.html);
   L.push('```');

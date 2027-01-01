@@ -35,7 +35,6 @@
     "color-function-alias-notation": null,
     "property-no-deprecated": null,
     "scss/dollar-variable-colon-space-after": null,
-    "custom-property-empty-line-before": null,
-    "declaration-block-single-line-max-declarations": null
+    "custom-property-empty-line-before": null
   }
 }

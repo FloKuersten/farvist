@@ -42,10 +42,34 @@ const normal = await read();
 const cdp = await page.createCDPSession();
 await cdp.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }] });
 const forced = await read();
+const focusFailures = [];
+for (const build of ['farvist', 'farvist-slim', 'farvist-ai']) {
+  await page.evaluate(build => new Promise((resolve, reject) => {
+    const sheet = document.querySelector('link');
+    sheet.onload = () => resolve();
+    sheet.onerror = () => reject(new Error('Missing build: ' + build));
+    sheet.href = '../../dist/' + build + '.min.css';
+  }), build);
+  const targets = { action: '#action' };
+  if (build !== 'farvist-ai') Object.assign(targets, {
+    plain: '#plain', field: '#field', switch: '.switch-track', segment: '.segmented label',
+  });
+  if (build !== 'farvist-slim') targets.composer = '#composer';
+  await page.keyboard.press('Tab');
+  for (const [id, selector] of Object.entries(targets)) {
+    await page.focus('#' + id);
+    const visible = await page.evaluate((id, selector) => {
+      const style = getComputedStyle(document.querySelector(selector));
+      return document.getElementById(id).matches(':focus-visible')
+        && style.outlineStyle === 'solid' && parseFloat(style.outlineWidth) >= 2;
+    }, id, selector);
+    if (!visible) focusFailures.push(build + ': missing keyboard outline for ' + id);
+  }
+}
 await Promise.race([browser.close(), new Promise((r) => setTimeout(r, 10000))]);
 try { browser.process()?.kill(); } catch { /* already gone */ }
 
-const failures = [];
+const failures = [...focusFailures];
 if (normal.forced || !forced.forced) failures.push(`emulation failed: forced-colors matched ${normal.forced} normally and ${forced.forced} when emulated`);
 for (const s of normal.selects) {
   if (s.appearance !== 'none') failures.push(`#${s.id}: native arrow shown outside forced-colors (appearance ${s.appearance}) — it would double up with the chevron`);

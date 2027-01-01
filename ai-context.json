@@ -1,6 +1,6 @@
 {
   "name": "farvist",
-  "version": "1.9.1",
+  "version": "1.10.0",
   "description": "A lightweight (~21 KB) glassmorphism CSS framework — frosted surfaces, neon glow, gradients, 42 components and dark/light themes. A drop-in alternative to Bootstrap and Tailwind.",
   "homepage": "https://farvist.com",
   "license": "MIT",
@@ -8,20 +8,23 @@
     "cdn": "https://cdn.jsdelivr.net/npm/farvist@1/dist/farvist.min.css",
     "js": "https://cdn.jsdelivr.net/npm/farvist@1/assets/farvist.js",
     "npm": "npm i farvist",
+    "imports": "import 'farvist/dist/farvist.min.css';\nimport 'farvist/assets/farvist.js'; // optional browser companion",
+    "consumerNote": "Use these imports in an existing bundler application. Farvist does not create an app or provide a dev server. In SSR apps, load the companion on the client and call Farvist.enhance() after mounting interactive DOM.",
+    "repositoryDevelopment": "To work on Farvist itself: clone the repository, use Node.js 24, run npm ci then npm run build:all. npm run dev is a build alias; npm run preview serves the repository site.",
     "builds": [
       {
         "file": "dist/farvist.min.css",
-        "gzipKb": 21.3,
+        "gzipKb": 21.4,
         "contents": "everything — all components, utilities, backgrounds, skins, AI kit"
       },
       {
         "file": "dist/farvist-slim.min.css",
-        "gzipKb": 19.2,
+        "gzipKb": 19.3,
         "contents": "the framework without the 11 AI-interface components (chat, prompt, status, prose, tool-call, reasoning, command, diff, suggestions, attachment, snippet) — for sites that never render AI conversations"
       },
       {
         "file": "dist/farvist-ai.min.css",
-        "gzipKb": 6.6,
+        "gzipKb": 6.7,
         "contents": "ONLY the AI-interface kit (+ tokens, skins, buttons, avatars, icons, toasts) — an add-on for sites already on Tailwind/Bootstrap/custom CSS. No reset, no typography, no grid or utility classes; assumes box-sizing: border-box and a browser-default 16px root (the kit is rem-sized); on a light host page wrap the UI in <div data-theme=\"light\">. Tailwind v3 AND Bootstrap hosts must ALSO load dist/farvist-ai-compat.css after the host stylesheet: v3's un-layered preflight strips the kit's borders and button styling, and Bootstrap's un-layered .btn overrides the kit's own class=\"btn\" buttons on ANY Bootstrap page. Tailwind v4 (layered preflight) needs nothing"
       },
       {
@@ -31,11 +34,27 @@
       }
     ]
   },
+  "appBuilder": {
+    "recipeNames": [
+      "app-navigation",
+      "project-card-grid",
+      "labeled-settings-form",
+      "app-theme-tokens"
+    ],
+    "starter": "app-starter",
+    "workflow": [
+      "Pick the full build for a standalone app, or slim when no AI-interface components are needed. The AI-only add-on has no grid or utilities for these app recipes.",
+      "Copy the app-starter or compose the individual recipes; preserve labels, unique IDs, landmarks, native controls and visible status text.",
+      "Change --fv-* tokens and test both dark and light. Keep focus rings and keyboard order; check 360px layouts, zoom, reduced motion and forced colors.",
+      "Connect application routes and authorized backend handlers explicitly. Farvist supplies presentation and optional DOM interactions, not authentication or persistence.",
+      "Run npx farvist check on your files, then exercise the actual UI. The class validator does not establish accessibility or backend security."
+    ]
+  },
   "totals": {
     "classes": 2028,
     "components": 42,
     "icons": 55,
-    "recipes": 14,
+    "recipes": 19,
     "skins": 5,
     "tokens": 57,
     "optionalTokens": 26
@@ -1413,6 +1432,64 @@
     ]
   },
   "recipes": [
+    {
+      "name": "app-starter",
+      "builds": [
+        "full"
+      ],
+      "requiresJs": true,
+      "description": "A complete single-file workspace composed from the navigation, card, labeled-form and token recipes.",
+      "integration": "Save as index.html and open with an internet connection for the pinned CDN assets. Navigation, theme toggle and details work locally; profile saving is deliberately disabled. No accounts, routing service, database, payments or AI backend are included. For offline use, serve the CSS and JS from your own site.",
+      "html": "<!doctype html>\n<html lang=\"en\">\n<head>\n  <meta charset=\"utf-8\">\n  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">\n  <title>My workspace</title>\n  <link rel=\"stylesheet\" href=\"https://cdn.jsdelivr.net/npm/farvist@1.10.0/dist/farvist.min.css\">\n  <script src=\"https://cdn.jsdelivr.net/npm/farvist@1.10.0/assets/farvist.js\" defer></script>\n  <style>\n  :root {\n    --fv-primary: #2563eb;\n    --fv-primary-text: #93c5fd;\n    --fv-primary-contrast: #ffffff;\n    --fv-accent: #a78bfa;\n  }\n  [data-theme=\"light\"] { --fv-primary-text: #1d4ed8; }\n  @media (forced-colors: active) {\n    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }\n    .card { border: 1px solid CanvasText; }\n  }\n</style>\n  <noscript><style>.navbar-nav { display: flex; } .navbar-toggle, [data-fv-theme-toggle] { display: none; }</style></noscript>\n</head>\n<body>\n<a class=\"skip-link\" href=\"#app-main\">Skip to content</a>\n<nav class=\"navbar\" aria-label=\"Primary\">\n  <a class=\"navbar-brand\" href=\"#app-main\">Workspace</a>\n  <button class=\"navbar-toggle\" type=\"button\" data-fv-nav-toggle\n    aria-controls=\"app-nav\" aria-expanded=\"false\" aria-label=\"Toggle navigation\">\n    <span class=\"navbar-toggle-icon\" aria-hidden=\"true\"></span>\n  </button>\n  <ul class=\"navbar-nav\" id=\"app-nav\" role=\"list\">\n    <li><a class=\"nav-link active\" href=\"#projects\" aria-current=\"location\">Projects</a></li>\n    <li><a class=\"nav-link\" href=\"#profile\">Profile</a></li>\n    <li><button class=\"btn btn-glass btn-sm\" type=\"button\" data-fv-theme-toggle>Toggle light / dark</button></li>\n  </ul>\n</nav>\n<main id=\"app-main\" tabindex=\"-1\" class=\"container py-5\">\n  <h1 class=\"h2 mb-2\">Your workspace</h1>\n  <p class=\"text-muted mb-4\">A place to plan your next project.</p>\n<section id=\"projects\" aria-labelledby=\"projects-title\" class=\"mb-5\">\n  <h2 id=\"projects-title\" class=\"h3 mb-3\">Projects</h2>\n  <div class=\"row gy-3\">\n    <div class=\"col-12 col-md-6\">\n      <article class=\"card h-100\" aria-labelledby=\"project-site-title\">\n        <div class=\"card-body\">\n          <span class=\"badge badge-soft-success mb-2\">In progress</span>\n          <h3 id=\"project-site-title\" class=\"card-title h4\">Website refresh</h3>\n          <p class=\"card-text\">Review the next iteration with your team.</p>\n          <details class=\"accordion-item\">\n            <summary>Website next steps</summary>\n            <div class=\"accordion-body\">Review navigation, labels and the mobile layout.</div>\n          </details>\n        </div>\n      </article>\n    </div>\n    <div class=\"col-12 col-md-6\">\n      <article class=\"card h-100\" aria-labelledby=\"project-guide-title\">\n        <div class=\"card-body\">\n          <span class=\"badge badge-soft-info mb-2\">Planning</span>\n          <h3 id=\"project-guide-title\" class=\"card-title h4\">Team handbook</h3>\n          <p class=\"card-text\">Make everyday decisions easier to find.</p>\n          <details class=\"accordion-item\">\n            <summary>Handbook next steps</summary>\n            <div class=\"accordion-body\">Gather topics and assign a reviewer.</div>\n          </details>\n        </div>\n      </article>\n    </div>\n  </div>\n</section>\n<section id=\"profile\" aria-labelledby=\"profile-title\">\n  <h2 id=\"profile-title\" class=\"h3 mb-3\">Profile</h2>\n  <form class=\"card\" method=\"post\" aria-describedby=\"profile-note\">\n    <div class=\"card-body\">\n      <p id=\"profile-note\" class=\"form-text mb-3\">Preview only. Saving is unavailable until an application connects this form.</p>\n      <div class=\"row gy-3\">\n        <div class=\"col-12 col-md-6\">\n          <label class=\"form-label\" for=\"profile-name\">Display name</label>\n          <input class=\"form-control\" id=\"profile-name\" name=\"displayName\" autocomplete=\"name\" required maxlength=\"80\">\n        </div>\n        <div class=\"col-12 col-md-6\">\n          <label class=\"form-label\" for=\"profile-email\">Email</label>\n          <input class=\"form-control\" id=\"profile-email\" name=\"email\" type=\"email\" autocomplete=\"email\" required aria-describedby=\"profile-email-help\">\n          <p id=\"profile-email-help\" class=\"form-text\">Use the address for your workspace account.</p>\n        </div>\n      </div>\n      <button class=\"btn btn-primary mt-3\" type=\"submit\" disabled>Save profile (preview)</button>\n    </div>\n  </form>\n</section>\n</main>\n</body>\n</html>"
+    },
+    {
+      "name": "app-navigation",
+      "title": "Responsive navigation",
+      "builds": [
+        "full",
+        "slim"
+      ],
+      "requiresJs": true,
+      "description": "Responsive application navigation with a skip link, current location and a light/dark switch.",
+      "integration": "Load farvist.js for the mobile menu and theme switch. Keep one main#app-main target with tabindex=\"-1\"; update aria-current when the route changes. Rename IDs and matching references when reusing this block.",
+      "html": "<a class=\"skip-link\" href=\"#app-main\">Skip to content</a>\n<nav class=\"navbar\" aria-label=\"Primary\">\n  <a class=\"navbar-brand\" href=\"#app-main\">Workspace</a>\n  <button class=\"navbar-toggle\" type=\"button\" data-fv-nav-toggle\n    aria-controls=\"app-nav\" aria-expanded=\"false\" aria-label=\"Toggle navigation\">\n    <span class=\"navbar-toggle-icon\" aria-hidden=\"true\"></span>\n  </button>\n  <ul class=\"navbar-nav\" id=\"app-nav\" role=\"list\">\n    <li><a class=\"nav-link active\" href=\"#projects\" aria-current=\"location\">Projects</a></li>\n    <li><a class=\"nav-link\" href=\"#profile\">Profile</a></li>\n    <li><button class=\"btn btn-glass btn-sm\" type=\"button\" data-fv-theme-toggle>Toggle light / dark</button></li>\n  </ul>\n</nav>"
+    },
+    {
+      "name": "project-card-grid",
+      "title": "Project cards",
+      "builds": [
+        "full",
+        "slim"
+      ],
+      "requiresJs": false,
+      "description": "Two responsive project cards with heading structure, visible status text and native expandable details.",
+      "integration": "Replace sample content with application data. Native details/summary works without JavaScript; keep actions as links or buttons instead of making the entire card clickable.",
+      "html": "<section id=\"projects\" aria-labelledby=\"projects-title\" class=\"mb-5\">\n  <h2 id=\"projects-title\" class=\"h3 mb-3\">Projects</h2>\n  <div class=\"row gy-3\">\n    <div class=\"col-12 col-md-6\">\n      <article class=\"card h-100\" aria-labelledby=\"project-site-title\">\n        <div class=\"card-body\">\n          <span class=\"badge badge-soft-success mb-2\">In progress</span>\n          <h3 id=\"project-site-title\" class=\"card-title h4\">Website refresh</h3>\n          <p class=\"card-text\">Review the next iteration with your team.</p>\n          <details class=\"accordion-item\">\n            <summary>Website next steps</summary>\n            <div class=\"accordion-body\">Review navigation, labels and the mobile layout.</div>\n          </details>\n        </div>\n      </article>\n    </div>\n    <div class=\"col-12 col-md-6\">\n      <article class=\"card h-100\" aria-labelledby=\"project-guide-title\">\n        <div class=\"card-body\">\n          <span class=\"badge badge-soft-info mb-2\">Planning</span>\n          <h3 id=\"project-guide-title\" class=\"card-title h4\">Team handbook</h3>\n          <p class=\"card-text\">Make everyday decisions easier to find.</p>\n          <details class=\"accordion-item\">\n            <summary>Handbook next steps</summary>\n            <div class=\"accordion-body\">Gather topics and assign a reviewer.</div>\n          </details>\n        </div>\n      </article>\n    </div>\n  </div>\n</section>"
+    },
+    {
+      "name": "labeled-settings-form",
+      "title": "Profile form",
+      "builds": [
+        "full",
+        "slim"
+      ],
+      "requiresJs": false,
+      "description": "Labeled profile fields with autocomplete, help text and a clearly disabled persistence action.",
+      "integration": "Frontend-only. Save is disabled until you connect a submit handler and authorized backend. Prevent the native submit in a client-side handler, validate on the server, associate errors with aria-describedby and aria-invalid, and announce confirmed results in a status region. Never put secrets in a GET query.",
+      "html": "<section id=\"profile\" aria-labelledby=\"profile-title\">\n  <h2 id=\"profile-title\" class=\"h3 mb-3\">Profile</h2>\n  <form class=\"card\" method=\"post\" aria-describedby=\"profile-note\">\n    <div class=\"card-body\">\n      <p id=\"profile-note\" class=\"form-text mb-3\">Preview only. Saving is unavailable until an application connects this form.</p>\n      <div class=\"row gy-3\">\n        <div class=\"col-12 col-md-6\">\n          <label class=\"form-label\" for=\"profile-name\">Display name</label>\n          <input class=\"form-control\" id=\"profile-name\" name=\"displayName\" autocomplete=\"name\" required maxlength=\"80\">\n        </div>\n        <div class=\"col-12 col-md-6\">\n          <label class=\"form-label\" for=\"profile-email\">Email</label>\n          <input class=\"form-control\" id=\"profile-email\" name=\"email\" type=\"email\" autocomplete=\"email\" required aria-describedby=\"profile-email-help\">\n          <p id=\"profile-email-help\" class=\"form-text\">Use the address for your workspace account.</p>\n        </div>\n      </div>\n      <button class=\"btn btn-primary mt-3\" type=\"submit\" disabled>Save profile (preview)</button>\n    </div>\n  </form>\n</section>"
+    },
+    {
+      "name": "app-theme-tokens",
+      "title": "Theme and focus",
+      "builds": [
+        "full",
+        "slim"
+      ],
+      "requiresJs": false,
+      "description": "Runtime brand tokens for dark/light surfaces, with a system-color keyboard focus outline in forced-colors mode.",
+      "integration": "Load after Farvist. Dark is the default; data-theme=\"light\" selects light mode. Check custom palette contrast in both themes. Keep the framework reduced-motion behavior; any custom animation needs its own prefers-reduced-motion alternative. Forced colors may remove glass and shadows: retain borders, text and focus outlines.",
+      "html": "<style>\n  :root {\n    --fv-primary: #2563eb;\n    --fv-primary-text: #93c5fd;\n    --fv-primary-contrast: #ffffff;\n    --fv-accent: #a78bfa;\n  }\n  [data-theme=\"light\"] { --fv-primary-text: #1d4ed8; }\n  @media (forced-colors: active) {\n    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }\n    .card { border: 1px solid CanvasText; }\n  }\n</style>"
+    },
     {
       "name": "navbar",
       "html": "<nav class=\"navbar sticky-top\"><a class=\"navbar-brand\" href=\"#\">◆ Brand</a><button class=\"navbar-toggle\" data-fv-nav-toggle aria-label=\"Menu\"><span class=\"navbar-toggle-icon\"></span></button><ul class=\"navbar-nav\" id=\"nav\" role=\"list\"><li><a class=\"nav-link active\" href=\"#\">Home</a></li><li><a class=\"nav-link\" href=\"#\">Docs</a></li><li><button class=\"btn btn-glass btn-sm\" data-fv-theme-toggle aria-label=\"Theme\">🌙</button></li></ul></nav>"
