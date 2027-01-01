@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Farvist — glass UI, made to move</title>
-  <meta name="description" content="Build distinctive interfaces with Farvist: 42 glass components, five skins, nine free templates and a ~21 KB CSS bundle. Install from npm or use a CDN. Free and MIT licensed." />
+  <meta name="description" content="Build distinctive interfaces with Farvist: 42 glass components, five skins, ten free templates and a ~21 KB CSS bundle. Install from npm or use a CDN. Free and MIT licensed." />
   <meta name="keywords" content="glassmorphism CSS framework, glass UI kit, dark CSS framework, Sass framework, Bootstrap alternative, Tailwind alternative" />
   <meta property="og:type" content="website" />
   <meta property="og:title" content="Farvist — glass UI, made to move" />
@@ -20,8 +20,8 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&family=Manrope:wght@500;600;700;800&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="dist/farvist.min.css?v=1.9.1" />
-  <link rel="stylesheet" href="assets/home.css?v=1.9.1" />
+  <link rel="stylesheet" href="dist/farvist.min.css?v=1.10.0" />
+  <link rel="stylesheet" href="assets/home.css?v=1.10.0" />
   <link rel="canonical" href="https://farvist.com/" />
   <script type="application/ld+json">
   {
@@ -33,7 +33,7 @@
     "description": "A lightweight (~21 KB) glassmorphism CSS framework — frosted surfaces, neon glow, gradients, a free backgrounds library, 42 components and dark/light themes. An alternative to Bootstrap and Tailwind.",
     "url": "https://farvist.com",
     "license": "https://opensource.org/licenses/MIT",
-    "softwareVersion": "1.9.1",
+    "softwareVersion": "1.10.0",
     "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" }
   }
   </script>
@@ -77,7 +77,7 @@
     <div class="container">
       <div class="hero-grid">
         <div>
-          <a class="release-link" href="https://github.com/FloKuersten/farvist/releases/tag/v1.9.1"><span class="release-dot" aria-hidden="true"></span> <span data-fv-release-version>v1.9.1</span> <span class="text-muted">The glass CSS framework</span><span aria-hidden="true">↗</span></a>
+          <a class="release-link" href="https://github.com/FloKuersten/farvist/releases/tag/v1.10.0"><span class="release-dot" aria-hidden="true"></span> <span data-fv-release-version>v1.10.0</span> <span class="text-muted">The glass CSS framework</span><span aria-hidden="true">↗</span></a>
           <p class="hero-edition"><span class="edition-line" aria-hidden="true"></span> The motion edition / 01</p>
           <h1>Beautiful at rest.<br /><span class="text-gradient">Better in motion.</span></h1>
           <p class="hero-description">Glass with a little life. Build expressive interfaces with 42 components, rich themes and CSS you can make your own. Lightweight by design. Ready when you are.</p>
@@ -206,18 +206,20 @@
 import 'farvist/assets/farvist.js';</code></pre>
         </div>
       </div>
-      <div class="build-options"><span><strong>Full</strong> · ~21 KB, everything included</span><span><strong>Slim</strong> · ~19 KB, without the AI kit</span><span><a href="examples/ai-addon.html">AI add-on ↗</a> · ~6.6 KB, for existing sites</span></div>
+      <div class="build-options"><span><strong>Full</strong> · ~21 KB, everything included</span><span><strong>Slim</strong> · ~19 KB, without the AI kit</span><span><a href="examples/ai-addon.html">AI add-on ↗</a> · ~6.7 KB, for existing sites</span></div>
       <p class="text-muted fs-xs mt-3 mb-0">All sizes gzipped. Adding the AI kit to Tailwind v3 or Bootstrap? Include <a href="docs/#install">the compatibility stylesheet</a>. <a href="https://www.npmjs.com/package/farvist">View package on npm ↗</a></p>
     </section>
 
     <section class="section" aria-labelledby="starter-heading">
-      <div class="section-heading"><div><p class="eyebrow text-primary fw-bold mb-2">Skip the blank canvas</p><h2 id="starter-heading">A head start for your next idea.</h2></div><a href="templates/">All 9 free templates ↗</a></div>
+      <div class="section-heading"><div><p class="eyebrow text-primary fw-bold mb-2">Skip the blank canvas</p><h2 id="starter-heading">A head start for your next idea.</h2></div><a href="templates/">All 10 free templates ↗</a></div>
       <div class="template-links">
-        <a class="template-link" href="examples/dashboard.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/farvist-icons.svg#i-layers"/></svg><span><strong>Dashboard</strong><small>Make the complex feel clear.</small></span><span class="template-arrow" aria-hidden="true">↗</span></a>
-        <a class="template-link" href="examples/saas.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/farvist-icons.svg#i-zap"/></svg><span><strong>SaaS landing</strong><small>Give your launch a little glow.</small></span><span class="template-arrow" aria-hidden="true">↗</span></a>
-        <a class="template-link" href="examples/ai-console.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/farvist-icons.svg#i-bot"/></svg><span><strong>AI console</strong><small>A home for the conversation.</small></span><span class="template-arrow" aria-hidden="true">↗</span></a>
+        <a class="template-link" href="examples/dashboard.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/farvist-icons.svg#i-layers"/></svg><span><strong>Dashboard</strong><small>Search, filter and create projects.</small></span><span class="template-arrow" aria-hidden="true">↗</span></a>
+        <a class="template-link" href="examples/saas.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/farvist-icons.svg#i-zap"/></svg><span><strong>SaaS landing</strong><small>Introduce a product and its plans.</small></span><span class="template-arrow" aria-hidden="true">↗</span></a>
+        <a class="template-link" href="examples/ai-console.html"><svg class="icon" aria-hidden="true"><use href="assets/icons/farvist-icons.svg#i-bot"/></svg><span><strong>AI console</strong><small>Try chat, citations and tool calls.</small></span><span class="template-arrow" aria-hidden="true">↗</span></a>
       </div>
     </section>
+
+    <p class="mb-5"><a href="docs/#quickstart">Copy a complete app</a> · <a href="docs/#app-patterns">Browse reusable patterns</a> · <a href="examples/settings.html">Try workspace settings</a></p>
 
     <nav class="demo-nav" aria-label="Explore the live components"><a href="#brand">Themes</a><a href="#grid">Grid</a><a href="#components">Components</a><a href="#forms">Forms</a><a href="#utilities">Utilities</a><a href="#backgrounds">Backgrounds</a><a href="#library">Interactive library</a></nav>
 
@@ -725,8 +727,8 @@ import 'farvist/assets/farvist.js';</code></pre>
     </div>
   </footer>
 
-  <script src="assets/farvist.js?v=1.9.1" defer></script>
-  <script src="assets/home.js?v=1.9.1" defer></script>
+  <script src="assets/farvist.js?v=1.10.0" defer></script>
+  <script src="assets/home.js?v=1.10.0" defer></script>
 
 </body>
 </html>

@@ -7977,6 +7977,20 @@
     clip-path: inset(50%);
     border: 0;
   }
+  @media (forced-colors: active) {
+    :focus-visible,
+    .switch input:focus-visible ~ .switch-track,
+    .segmented input:focus-visible + label {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+    .switch-thumb {
+      background: ButtonText;
+    }
+    .segmented input:checked + label {
+      text-decoration: underline;
+    }
+  }
   .skip-link {
     position: absolute !important;
     width: 1px;

@@ -7,7 +7,7 @@
   <meta name="description" content="Farvist documentation — install, theming, grid, utilities, the backgrounds library, components and the JS companion." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="../dist/farvist.css?v=1.9.1" />
+  <link rel="stylesheet" href="../dist/farvist.css?v=1.10.0" />
   <style>
     .docs { display: grid; grid-template-columns: 240px 1fr; gap: 2.5rem; max-width: 1140px; margin-inline: auto; padding: 1.5rem 1.25rem 6rem; }
     .docs-nav { position: sticky; top: 5rem; align-self: start; max-height: calc(100vh - 7rem); overflow: auto; padding: 1rem; }
@@ -20,6 +20,10 @@
     .docs-main section:first-child { padding-top: 0; }
     .example { padding: 1.5rem; margin: 1rem 0; }
     pre { white-space: pre; overflow-x: auto; }
+    :is(#quickstart, #app-patterns) .snippet-wrap { display: grid; min-width: 0; grid-template-columns: minmax(0, 1fr); margin-block: 1rem 2rem; }
+    :is(#quickstart, #app-patterns) .copy-btn { position: static; grid-row: 1; justify-self: end; margin-bottom: .5rem; opacity: 1; color: var(--fv-body-color); }
+    :is(#quickstart, #app-patterns) pre.snippet { max-height: min(45vh, 30rem); overflow: auto; margin: 0; }
+    #app-patterns h3 { scroll-margin-top: 6rem; }
     .lead { font-size: 1.15rem; }
     @media (max-width: 820px) { .docs { grid-template-columns: 1fr; } .docs-nav { position: static; max-height: none; padding: 0; } }
     .docs-search-wrap { margin-bottom: .5rem; }
@@ -62,6 +66,8 @@
       <div class="grp">Start</div>
       <a href="#intro">Introduction</a>
       <a href="#install">Installation</a>
+      <a href="#quickstart">Single-file quickstart</a>
+      <a href="#app-patterns">App patterns</a>
       <a href="#theming">Theming</a>
       <div class="grp">Core</div>
       <a href="#grid">Grid</a>
@@ -122,14 +128,240 @@
             <tbody>
               <tr><td><code>farvist.min.css</code></td><td>~21&nbsp;KB</td><td>Everything — all 42 components, utilities, backgrounds, skins.</td></tr>
               <tr><td><code>farvist-slim.min.css</code></td><td>~19&nbsp;KB</td><td>The framework without the 11 AI-interface components (chat, prompt, status, prose, tool-call, reasoning, command palette, diff, suggestions, attachment, snippet) — for sites that never render AI conversations.</td></tr>
-              <tr><td><code>farvist-ai.min.css</code></td><td>~6.6&nbsp;KB</td><td>Only the <a href="#ai" style="text-decoration:underline;">AI-interface kit</a> (plus tokens, skins, buttons, avatars, icons, toasts) — an add-on for sites already on Tailwind, Bootstrap or custom CSS. No reset, no grid, no utilities; assumes <code>box-sizing:&nbsp;border-box</code> and a browser-default 16px root (the kit is rem-sized); on a light host page wrap the UI in <code>data-theme="light"</code>. <strong>Tailwind v3 hosts:</strong> also load <code>farvist-ai-compat.css</code> after your Tailwind build — v3's un-layered preflight otherwise strips the kit's borders and button styling. <strong>Bootstrap hosts need it too — unconditionally.</strong> The kit’s own buttons carry <code>class="btn"</code>, and Bootstrap’s <code>.btn</code> is un-layered, so it wins: measured against Bootstrap 5.3.3, the send button and every <code>.btn-glass</code> lose their padding, weight, radius, glass fill and border, and button text drops to 1.2:1 on a dark page. The compat file restores all of it. Tailwind v4's preflight is layered and needs nothing. <a href="../examples/ai-addon.html" style="text-decoration:underline;">Live demo →</a></td></tr>
+              <tr><td><code>farvist-ai.min.css</code></td><td>~6.7&nbsp;KB</td><td>Only the <a href="#ai" style="text-decoration:underline;">AI-interface kit</a> (plus tokens, skins, buttons, avatars, icons, toasts) — an add-on for sites already on Tailwind, Bootstrap or custom CSS. No reset, no grid, no utilities; assumes <code>box-sizing:&nbsp;border-box</code> and a browser-default 16px root (the kit is rem-sized); on a light host page wrap the UI in <code>data-theme="light"</code>. <strong>Tailwind v3 hosts:</strong> also load <code>farvist-ai-compat.css</code> after your Tailwind build — v3's un-layered preflight otherwise strips the kit's borders and button styling. <strong>Bootstrap hosts need it too — unconditionally.</strong> The kit’s own buttons carry <code>class="btn"</code>, and Bootstrap’s <code>.btn</code> is un-layered, so it wins: measured against Bootstrap 5.3.3, the send button and every <code>.btn-glass</code> lose their padding, weight, radius, glass fill and border, and button text drops to 1.2:1 on a dark page. The compat file restores all of it. Tailwind v4's preflight is layered and needs nothing. <a href="../examples/ai-addon.html" style="text-decoration:underline;">Live demo →</a></td></tr>
             </tbody>
           </table>
         </div>
 
-        <p class="text-muted mt-3 mb-2">Or build from the Sass source to customize the tokens — <code>@use</code> only the partials you need for a truly minimal sheet:</p>
-        <pre class="snippet"><code>npm install
-npm run dev   # → dist/farvist(.min).css, farvist-slim, farvist-ai</code></pre>
+        <h3 class="h5 mt-4 mb-2">Install into your application</h3>
+        <pre class="snippet"><code>npm install farvist</code></pre>
+        <p>With an existing bundler, import the stylesheet in your application entry. Add the companion for navigation, modals, tabs and theme switching:</p>
+        <pre class="snippet"><code>import 'farvist/dist/farvist.min.css';
+import 'farvist/assets/farvist.js'; // optional browser companion</code></pre>
+        <p class="form-text">Farvist supplies styles and DOM helpers; it does not scaffold an app or start a development server. HTML, JSX, Vue and Svelte use the same CSS classes. For server rendering, load the companion on the client and call <code>Farvist.enhance()</code> after mounting new interactive DOM.</p>
+        <p>To customize Sass, use <code>@use 'farvist/scss/farvist'</code> with <code>node_modules</code> on your Sass load path; process your result with Autoprefixer for your browser targets. Prebuilt <code>dist/</code> stylesheets already include prefixes.</p>
+        <details class="accordion-item mt-3">
+          <summary>Develop Farvist itself (repository contributors)</summary>
+          <div class="accordion-body">
+            <p>Use Node.js 24 in a repository checkout. These commands build the framework and its documentation; consumers only need the installation above.</p>
+            <pre class="snippet"><code>git clone https://github.com/FloKuersten/farvist.git
+cd farvist
+npm ci
+npm run build:all
+npm run preview</code></pre>
+            <p class="form-text"><code>npm run dev</code> is an alias for the build, not a server. <code>npm run watch</code> watches Sass; run <code>build:all</code> again to refresh the catalog and generated documentation.</p>
+          </div>
+        </details>
+      </section>
+
+      <section id="quickstart">
+        <h2 class="mb-3">Start with one HTML file</h2>
+        <p>Copy this page into <code>index.html</code> and open it with an internet connection. The exact-version CSS and script provide the layout, mobile menu and theme toggle. There are no separate icon or font files to set up.</p>
+        <p class="form-text">Try the menu, theme switch and expandable cards. Saving a profile requires your own backend. <a href="#app-patterns">Jump to individual patterns ↓</a></p>
+        <!-- app-quickstart:start -->
+<pre class="snippet" tabindex="0"><code>&lt;!doctype html&gt;
+&lt;html lang=&quot;en&quot;&gt;
+&lt;head&gt;
+  &lt;meta charset=&quot;utf-8&quot;&gt;
+  &lt;meta name=&quot;viewport&quot; content=&quot;width=device-width, initial-scale=1&quot;&gt;
+  &lt;title&gt;My workspace&lt;/title&gt;
+  &lt;link rel=&quot;stylesheet&quot; href=&quot;https://cdn.jsdelivr.net/npm/farvist@1.10.0/dist/farvist.min.css&quot;&gt;
+  &lt;script src=&quot;https://cdn.jsdelivr.net/npm/farvist@1.10.0/assets/farvist.js&quot; defer&gt;&lt;/script&gt;
+  &lt;style&gt;
+  :root {
+    --fv-primary: #2563eb;
+    --fv-primary-text: #93c5fd;
+    --fv-primary-contrast: #ffffff;
+    --fv-accent: #a78bfa;
+  }
+  [data-theme=&quot;light&quot;] { --fv-primary-text: #1d4ed8; }
+  @media (forced-colors: active) {
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+    .card { border: 1px solid CanvasText; }
+  }
+&lt;/style&gt;
+  &lt;noscript&gt;&lt;style&gt;.navbar-nav { display: flex; } .navbar-toggle, [data-fv-theme-toggle] { display: none; }&lt;/style&gt;&lt;/noscript&gt;
+&lt;/head&gt;
+&lt;body&gt;
+&lt;a class=&quot;skip-link&quot; href=&quot;#app-main&quot;&gt;Skip to content&lt;/a&gt;
+&lt;nav class=&quot;navbar&quot; aria-label=&quot;Primary&quot;&gt;
+  &lt;a class=&quot;navbar-brand&quot; href=&quot;#app-main&quot;&gt;Workspace&lt;/a&gt;
+  &lt;button class=&quot;navbar-toggle&quot; type=&quot;button&quot; data-fv-nav-toggle
+    aria-controls=&quot;app-nav&quot; aria-expanded=&quot;false&quot; aria-label=&quot;Toggle navigation&quot;&gt;
+    &lt;span class=&quot;navbar-toggle-icon&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
+  &lt;/button&gt;
+  &lt;ul class=&quot;navbar-nav&quot; id=&quot;app-nav&quot; role=&quot;list&quot;&gt;
+    &lt;li&gt;&lt;a class=&quot;nav-link active&quot; href=&quot;#projects&quot; aria-current=&quot;location&quot;&gt;Projects&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class=&quot;nav-link&quot; href=&quot;#profile&quot;&gt;Profile&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;button class=&quot;btn btn-glass btn-sm&quot; type=&quot;button&quot; data-fv-theme-toggle&gt;Toggle light / dark&lt;/button&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;
+&lt;main id=&quot;app-main&quot; tabindex=&quot;-1&quot; class=&quot;container py-5&quot;&gt;
+  &lt;h1 class=&quot;h2 mb-2&quot;&gt;Your workspace&lt;/h1&gt;
+  &lt;p class=&quot;text-muted mb-4&quot;&gt;A place to plan your next project.&lt;/p&gt;
+&lt;section id=&quot;projects&quot; aria-labelledby=&quot;projects-title&quot; class=&quot;mb-5&quot;&gt;
+  &lt;h2 id=&quot;projects-title&quot; class=&quot;h3 mb-3&quot;&gt;Projects&lt;/h2&gt;
+  &lt;div class=&quot;row gy-3&quot;&gt;
+    &lt;div class=&quot;col-12 col-md-6&quot;&gt;
+      &lt;article class=&quot;card h-100&quot; aria-labelledby=&quot;project-site-title&quot;&gt;
+        &lt;div class=&quot;card-body&quot;&gt;
+          &lt;span class=&quot;badge badge-soft-success mb-2&quot;&gt;In progress&lt;/span&gt;
+          &lt;h3 id=&quot;project-site-title&quot; class=&quot;card-title h4&quot;&gt;Website refresh&lt;/h3&gt;
+          &lt;p class=&quot;card-text&quot;&gt;Review the next iteration with your team.&lt;/p&gt;
+          &lt;details class=&quot;accordion-item&quot;&gt;
+            &lt;summary&gt;Website next steps&lt;/summary&gt;
+            &lt;div class=&quot;accordion-body&quot;&gt;Review navigation, labels and the mobile layout.&lt;/div&gt;
+          &lt;/details&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;col-12 col-md-6&quot;&gt;
+      &lt;article class=&quot;card h-100&quot; aria-labelledby=&quot;project-guide-title&quot;&gt;
+        &lt;div class=&quot;card-body&quot;&gt;
+          &lt;span class=&quot;badge badge-soft-info mb-2&quot;&gt;Planning&lt;/span&gt;
+          &lt;h3 id=&quot;project-guide-title&quot; class=&quot;card-title h4&quot;&gt;Team handbook&lt;/h3&gt;
+          &lt;p class=&quot;card-text&quot;&gt;Make everyday decisions easier to find.&lt;/p&gt;
+          &lt;details class=&quot;accordion-item&quot;&gt;
+            &lt;summary&gt;Handbook next steps&lt;/summary&gt;
+            &lt;div class=&quot;accordion-body&quot;&gt;Gather topics and assign a reviewer.&lt;/div&gt;
+          &lt;/details&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;
+&lt;section id=&quot;profile&quot; aria-labelledby=&quot;profile-title&quot;&gt;
+  &lt;h2 id=&quot;profile-title&quot; class=&quot;h3 mb-3&quot;&gt;Profile&lt;/h2&gt;
+  &lt;form class=&quot;card&quot; method=&quot;post&quot; aria-describedby=&quot;profile-note&quot;&gt;
+    &lt;div class=&quot;card-body&quot;&gt;
+      &lt;p id=&quot;profile-note&quot; class=&quot;form-text mb-3&quot;&gt;Preview only. Saving is unavailable until an application connects this form.&lt;/p&gt;
+      &lt;div class=&quot;row gy-3&quot;&gt;
+        &lt;div class=&quot;col-12 col-md-6&quot;&gt;
+          &lt;label class=&quot;form-label&quot; for=&quot;profile-name&quot;&gt;Display name&lt;/label&gt;
+          &lt;input class=&quot;form-control&quot; id=&quot;profile-name&quot; name=&quot;displayName&quot; autocomplete=&quot;name&quot; required maxlength=&quot;80&quot;&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;col-12 col-md-6&quot;&gt;
+          &lt;label class=&quot;form-label&quot; for=&quot;profile-email&quot;&gt;Email&lt;/label&gt;
+          &lt;input class=&quot;form-control&quot; id=&quot;profile-email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; required aria-describedby=&quot;profile-email-help&quot;&gt;
+          &lt;p id=&quot;profile-email-help&quot; class=&quot;form-text&quot;&gt;Use the address for your workspace account.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;button class=&quot;btn btn-primary mt-3&quot; type=&quot;submit&quot; disabled&gt;Save profile (preview)&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/form&gt;
+&lt;/section&gt;
+&lt;/main&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+<!-- app-quickstart:end -->
+      </section>
+
+      <section id="app-patterns">
+        <h2 class="mb-3">Reusable app patterns</h2>
+        <p>These patterns work with the full and slim builds. You can also find them in the <a href="../ai-context.json">AI catalog</a>.</p>
+        <p>For complete pages, start with the <a href="../examples/dashboard.html">dashboard</a> or <a href="../examples/settings.html">settings</a> example, or copy a standalone export from the <a href="../templates/">template gallery</a>.</p>
+        <p>Keep one main landmark, visible labels and unique IDs. Update matching <code>for</code>, ARIA references and fragment links when reusing a block. Connect real application routes and authorized backend handlers before enabling preview actions.</p>
+        <!-- app-recipes:start -->
+<nav aria-label="App patterns" class="d-flex flex-wrap gap-3"><a href="#recipe-app-navigation">Responsive navigation</a> <a href="#recipe-project-card-grid">Project cards</a> <a href="#recipe-labeled-settings-form">Profile form</a> <a href="#recipe-app-theme-tokens">Theme and focus</a></nav>
+<h3 class="h5 mt-4 mb-2" id="recipe-app-navigation">Responsive navigation</h3>
+<p>Responsive application navigation with a skip link, current location and a light/dark switch.</p>
+<p class="form-text">Load farvist.js for the mobile menu and theme switch. Keep one main#app-main target with tabindex=&quot;-1&quot;; update aria-current when the route changes. Rename IDs and matching references when reusing this block.</p>
+<pre class="snippet" tabindex="0"><code>&lt;a class=&quot;skip-link&quot; href=&quot;#app-main&quot;&gt;Skip to content&lt;/a&gt;
+&lt;nav class=&quot;navbar&quot; aria-label=&quot;Primary&quot;&gt;
+  &lt;a class=&quot;navbar-brand&quot; href=&quot;#app-main&quot;&gt;Workspace&lt;/a&gt;
+  &lt;button class=&quot;navbar-toggle&quot; type=&quot;button&quot; data-fv-nav-toggle
+    aria-controls=&quot;app-nav&quot; aria-expanded=&quot;false&quot; aria-label=&quot;Toggle navigation&quot;&gt;
+    &lt;span class=&quot;navbar-toggle-icon&quot; aria-hidden=&quot;true&quot;&gt;&lt;/span&gt;
+  &lt;/button&gt;
+  &lt;ul class=&quot;navbar-nav&quot; id=&quot;app-nav&quot; role=&quot;list&quot;&gt;
+    &lt;li&gt;&lt;a class=&quot;nav-link active&quot; href=&quot;#projects&quot; aria-current=&quot;location&quot;&gt;Projects&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;a class=&quot;nav-link&quot; href=&quot;#profile&quot;&gt;Profile&lt;/a&gt;&lt;/li&gt;
+    &lt;li&gt;&lt;button class=&quot;btn btn-glass btn-sm&quot; type=&quot;button&quot; data-fv-theme-toggle&gt;Toggle light / dark&lt;/button&gt;&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/nav&gt;</code></pre>
+<h3 class="h5 mt-4 mb-2" id="recipe-project-card-grid">Project cards</h3>
+<p>Two responsive project cards with heading structure, visible status text and native expandable details.</p>
+<p class="form-text">Replace sample content with application data. Native details/summary works without JavaScript; keep actions as links or buttons instead of making the entire card clickable.</p>
+<pre class="snippet" tabindex="0"><code>&lt;section id=&quot;projects&quot; aria-labelledby=&quot;projects-title&quot; class=&quot;mb-5&quot;&gt;
+  &lt;h2 id=&quot;projects-title&quot; class=&quot;h3 mb-3&quot;&gt;Projects&lt;/h2&gt;
+  &lt;div class=&quot;row gy-3&quot;&gt;
+    &lt;div class=&quot;col-12 col-md-6&quot;&gt;
+      &lt;article class=&quot;card h-100&quot; aria-labelledby=&quot;project-site-title&quot;&gt;
+        &lt;div class=&quot;card-body&quot;&gt;
+          &lt;span class=&quot;badge badge-soft-success mb-2&quot;&gt;In progress&lt;/span&gt;
+          &lt;h3 id=&quot;project-site-title&quot; class=&quot;card-title h4&quot;&gt;Website refresh&lt;/h3&gt;
+          &lt;p class=&quot;card-text&quot;&gt;Review the next iteration with your team.&lt;/p&gt;
+          &lt;details class=&quot;accordion-item&quot;&gt;
+            &lt;summary&gt;Website next steps&lt;/summary&gt;
+            &lt;div class=&quot;accordion-body&quot;&gt;Review navigation, labels and the mobile layout.&lt;/div&gt;
+          &lt;/details&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+    &lt;/div&gt;
+    &lt;div class=&quot;col-12 col-md-6&quot;&gt;
+      &lt;article class=&quot;card h-100&quot; aria-labelledby=&quot;project-guide-title&quot;&gt;
+        &lt;div class=&quot;card-body&quot;&gt;
+          &lt;span class=&quot;badge badge-soft-info mb-2&quot;&gt;Planning&lt;/span&gt;
+          &lt;h3 id=&quot;project-guide-title&quot; class=&quot;card-title h4&quot;&gt;Team handbook&lt;/h3&gt;
+          &lt;p class=&quot;card-text&quot;&gt;Make everyday decisions easier to find.&lt;/p&gt;
+          &lt;details class=&quot;accordion-item&quot;&gt;
+            &lt;summary&gt;Handbook next steps&lt;/summary&gt;
+            &lt;div class=&quot;accordion-body&quot;&gt;Gather topics and assign a reviewer.&lt;/div&gt;
+          &lt;/details&gt;
+        &lt;/div&gt;
+      &lt;/article&gt;
+    &lt;/div&gt;
+  &lt;/div&gt;
+&lt;/section&gt;</code></pre>
+<h3 class="h5 mt-4 mb-2" id="recipe-labeled-settings-form">Profile form</h3>
+<p>Labeled profile fields with autocomplete, help text and a clearly disabled persistence action.</p>
+<p class="form-text">Frontend-only. Save is disabled until you connect a submit handler and authorized backend. Prevent the native submit in a client-side handler, validate on the server, associate errors with aria-describedby and aria-invalid, and announce confirmed results in a status region. Never put secrets in a GET query.</p>
+<pre class="snippet" tabindex="0"><code>&lt;section id=&quot;profile&quot; aria-labelledby=&quot;profile-title&quot;&gt;
+  &lt;h2 id=&quot;profile-title&quot; class=&quot;h3 mb-3&quot;&gt;Profile&lt;/h2&gt;
+  &lt;form class=&quot;card&quot; method=&quot;post&quot; aria-describedby=&quot;profile-note&quot;&gt;
+    &lt;div class=&quot;card-body&quot;&gt;
+      &lt;p id=&quot;profile-note&quot; class=&quot;form-text mb-3&quot;&gt;Preview only. Saving is unavailable until an application connects this form.&lt;/p&gt;
+      &lt;div class=&quot;row gy-3&quot;&gt;
+        &lt;div class=&quot;col-12 col-md-6&quot;&gt;
+          &lt;label class=&quot;form-label&quot; for=&quot;profile-name&quot;&gt;Display name&lt;/label&gt;
+          &lt;input class=&quot;form-control&quot; id=&quot;profile-name&quot; name=&quot;displayName&quot; autocomplete=&quot;name&quot; required maxlength=&quot;80&quot;&gt;
+        &lt;/div&gt;
+        &lt;div class=&quot;col-12 col-md-6&quot;&gt;
+          &lt;label class=&quot;form-label&quot; for=&quot;profile-email&quot;&gt;Email&lt;/label&gt;
+          &lt;input class=&quot;form-control&quot; id=&quot;profile-email&quot; name=&quot;email&quot; type=&quot;email&quot; autocomplete=&quot;email&quot; required aria-describedby=&quot;profile-email-help&quot;&gt;
+          &lt;p id=&quot;profile-email-help&quot; class=&quot;form-text&quot;&gt;Use the address for your workspace account.&lt;/p&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+      &lt;button class=&quot;btn btn-primary mt-3&quot; type=&quot;submit&quot; disabled&gt;Save profile (preview)&lt;/button&gt;
+    &lt;/div&gt;
+  &lt;/form&gt;
+&lt;/section&gt;</code></pre>
+<h3 class="h5 mt-4 mb-2" id="recipe-app-theme-tokens">Theme and focus</h3>
+<p>Runtime brand tokens for dark/light surfaces, with a system-color keyboard focus outline in forced-colors mode.</p>
+<p class="form-text">Load after Farvist. Dark is the default; data-theme=&quot;light&quot; selects light mode. Check custom palette contrast in both themes. Keep the framework reduced-motion behavior; any custom animation needs its own prefers-reduced-motion alternative. Forced colors may remove glass and shadows: retain borders, text and focus outlines.</p>
+<pre class="snippet" tabindex="0"><code>&lt;style&gt;
+  :root {
+    --fv-primary: #2563eb;
+    --fv-primary-text: #93c5fd;
+    --fv-primary-contrast: #ffffff;
+    --fv-accent: #a78bfa;
+  }
+  [data-theme=&quot;light&quot;] { --fv-primary-text: #1d4ed8; }
+  @media (forced-colors: active) {
+    :focus-visible { outline: 2px solid Highlight; outline-offset: 3px; }
+    .card { border: 1px solid CanvasText; }
+  }
+&lt;/style&gt;</code></pre>
+<!-- app-recipes:end -->
+        <h3 class="h5 mt-4 mb-2">Check the result in your application</h3>
+        <ul>
+          <li>Navigate with Tab and Shift+Tab, use the skip link and operate the mobile menu. Keep the focus outline visible.</li>
+          <li>Test narrow widths, zoom, long content and both dark/light themes. Recheck contrast after changing design tokens.</li>
+          <li>Respect reduced motion for any custom animation. In forced colors, preserve system colors, text, borders and focus outlines; do not rely on glass, shadows or color alone.</li>
+          <li>Validate fields on the server, associate errors with the affected controls, and announce success only after the backend confirms it.</li>
+        </ul>
+        <pre class="snippet"><code>npx farvist check index.html src/ --json</code></pre>
+        <p class="form-text">The validator checks class names and selected integration pitfalls. It does not certify accessibility, authorization or application behavior.</p>
       </section>
 
       <section id="theming">
@@ -178,7 +410,7 @@ Farvist.theme('synthwave');            // …or JS (persists in localStorage)
         <pre class="snippet"><code>/* your stylesheet, loaded after farvist.css */
 .btn { border-radius: 0; }     /* unlayered → wins over Farvist's .btn */</code></pre>
         <p class="text-muted mt-2">Prefer to keep your overrides organized? Put them in your own layer after <code>utilities</code>.</p>
-        <p class="text-muted mt-2"><strong>Browser support:</strong> the shipped CSS is autoprefixed (PostCSS + Autoprefixer). Everything works in Chrome/Edge&nbsp;111+, Safari&nbsp;16.4+, Firefox&nbsp;113+ (~early 2023); older browsers degrade gracefully — glass falls back to an opaque surface via <code>@supports</code>, and the <code>color-mix</code> status pulse simply doesn't animate. Full matrix in the <a href="https://github.com/FloKuersten/farvist#browser-support">readme</a>.</p>
+        <p class="text-muted mt-2"><strong>Browser support:</strong> the shipped CSS is autoprefixed for Chrome/Edge&nbsp;111+, Safari/iOS Safari&nbsp;16.4+ and Firefox&nbsp;113+. CSS cascade layers and <code>color-mix()</code> are required; Autoprefixer does not polyfill them. Browsers without <code>backdrop-filter</code> receive opaque surfaces. See the <a href="https://github.com/FloKuersten/farvist#browser-support">readme</a> for the support baseline and fallbacks.</p>
       </section>
 
       <section id="grid">
@@ -853,13 +1085,15 @@ Farvist.enhance();       // re-wire after injecting DOM dynamically</code></pre>
     <div class="modal-footer"><button class="btn btn-gradient-primary" data-fv-dismiss>Got it</button></div>
   </dialog>
 
-  <script src="../assets/farvist.js?v=1.9.1" defer></script>
+  <script src="../assets/farvist.js?v=1.10.0" defer></script>
   <script>
     // Docs sidebar search — filters the nav by link text + a keyword index, so
     // "flexbox", "dialog" or "dark mode" find the right section. No dependencies.
     (function () {
       var KEYWORDS = {
         '#intro': 'getting started overview about intro',
+        '#quickstart': 'single file html starter quick start copy paste application',
+        '#app-patterns': 'workspace dashboard settings profile navigation cards forms app builder recipes accessible',
         '#install': 'cdn npm install setup script link stylesheet quickstart get started',
         '#theming': 'theme dark light color colour variables custom properties brand skins runtime color-mix data-theme bring your brand',
         '#grid': 'layout columns column row responsive breakpoints flex twelve 12',

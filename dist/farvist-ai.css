@@ -1659,3 +1659,11 @@
     border: 0;
   }
 }
+@layer utilities {
+  @media (forced-colors: active) {
+    :is(.btn, .prompt-field, .command-input, .suggestion, .attachment-remove, .copy-btn, .cite, .toast-close, .reasoning > summary, .tool-call > summary):focus-visible {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+  }
+}

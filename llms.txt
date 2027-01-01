@@ -22,7 +22,16 @@ Farvist is dark-first (add `data-theme="light"` to `<html>` to switch) and uses 
 - CDN: `<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/farvist@1/dist/farvist.min.css">`
 - Optional JS: `<script src="https://cdn.jsdelivr.net/npm/farvist@1/assets/farvist.js" defer></script>`
 - npm: `npm i farvist`
-- Three builds (swap the filename): `farvist.min.css` (~21 KB gzip, everything) · `farvist-slim.min.css` (~19 KB, no AI kit — the 11 excluded components: chat, prompt, status, prose, tool-call, reasoning, command, diff, suggestions, attachment, snippet) · `farvist-ai.min.css` (~6.6 KB, ONLY the AI-interface kit — add it to a site already on Tailwind/Bootstrap; no reset/grid/utilities, rem-sized against a 16px root, wrap the UI in `data-theme="light"` on light pages; on Tailwind v3 AND Bootstrap hosts also load `farvist-ai-compat.css` after the host stylesheet (Tailwind v4 needs nothing)).
+- Existing bundler: `import 'farvist/dist/farvist.min.css';` and optionally `import 'farvist/assets/farvist.js';`. Load the companion on the client in SSR apps; call `Farvist.enhance()` after mounting interactive DOM. Farvist does not scaffold an app or provide a dev server.
+- [Single-file quickstart](https://farvist.com/docs/#quickstart): copy the complete app-starter with exact-version CSS/JS and no separate font/icon setup. CDN assets need an internet connection; serve local copies for offline use.
+- Repository development only: clone Farvist, use Node.js 24, then `npm ci` and `npm run build:all`; `npm run preview` serves the site. `npm run dev` is a build alias, not a consumer install command or server.
+- Three builds (swap the filename): `farvist.min.css` (~21 KB gzip, everything) · `farvist-slim.min.css` (~19 KB, no AI kit — the 11 excluded components: chat, prompt, status, prose, tool-call, reasoning, command, diff, suggestions, attachment, snippet) · `farvist-ai.min.css` (~6.7 KB, ONLY the AI-interface kit — add it to a site already on Tailwind/Bootstrap; no reset/grid/utilities, rem-sized against a 16px root, wrap the UI in `data-theme="light"` on light pages; on Tailwind v3 AND Bootstrap hosts also load `farvist-ai-compat.css` after the host stylesheet (Tailwind v4 needs nothing)).
+
+## Reusable app patterns
+- [App recipes](https://farvist.com/docs/#app-patterns): `app-navigation`, `project-card-grid`, `labeled-settings-form`, `app-theme-tokens`, and the composed `app-starter`. Read `appBuilder` and each recipe's `builds`, `requiresJs` and `integration` fields in ai-context.json. Existing recipe names and html fields remain available.
+- These recipes use the full/slim framework; the AI-only add-on has no grid or utilities. Preserve visible labels, unique IDs, skip targets, landmarks, native controls and status text when adapting them.
+- Frontend-only: connect your own authorized backend for persistence, accounts, payments or AI. Preview save actions stay disabled until implemented. Do not treat demo data or a toast as proof that an operation succeeded.
+- Verify keyboard navigation/focus, narrow screens and zoom, both themes, reduced motion and forced colors. Recheck custom palette contrast; preserve system-color outlines and borders. Class validation is not an accessibility or backend-security audit.
 
 ## Conventions (quick reference)
 - Colors: primary, secondary, success, danger, warning, info, accent, light, dark (suffixes: `btn-primary`, `text-success`, `bg-accent`).

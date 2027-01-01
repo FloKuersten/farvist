@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const siteOrigin = 'https://farvist.com';
 export const templateNames = Object.freeze([
-  'dashboard', 'saas', 'portfolio', 'auth', 'ai-console',
+  'dashboard', 'settings', 'saas', 'portfolio', 'auth', 'ai-console',
   'trading-bot', 'ai-cluster', 'blocks', 'ai-addon',
 ]);
 

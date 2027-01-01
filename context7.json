@@ -35,6 +35,9 @@
     "The icon sprite must be same-origin: <svg class=\"icon\" aria-hidden=\"true\"><use href=\"/assets/icons/farvist-icons.svg#i-NAME\"/></svg>. Browsers block cross-origin <use>; copy the sprite into the project.",
     "Never convey meaning by colour alone: keep visible status text on .tool-call and .status, keep +/− characters in .diff lines, give icon-only buttons an aria-label.",
     "farvist-ai.min.css on a Tailwind v3 or Bootstrap page also needs farvist-ai-compat.css loaded after the host CSS; on a light host wrap the kit in data-theme=\"light\".",
-    "Interactive parts use data attributes + the optional farvist.js: data-fv-open=\"#id\", data-fv-dismiss, data-fv-tab, data-fv-theme-toggle. Call Farvist.enhance() after injecting DOM."
+    "Interactive parts use data attributes + the optional farvist.js: data-fv-open=\"#id\", data-fv-dismiss, data-fv-tab, data-fv-theme-toggle. Call Farvist.enhance() after injecting DOM.",
+    "For a new app, start with the app-starter recipe or compose app-navigation, project-card-grid and labeled-settings-form. These need the full/slim framework, not the AI-only add-on.",
+    "Preserve labels, unique IDs, landmarks, native controls, focus rings and visible status text. Test narrow layouts, keyboard use, dark/light, reduced motion and forced colors after adapting recipes.",
+    "Recipes are frontend-only: connect your own authorized backend for persistence, auth, payments or AI. Keep preview actions disabled until implemented; never claim an operation succeeded from a demo toast."
   ]
 }

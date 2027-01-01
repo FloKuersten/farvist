@@ -208,6 +208,20 @@
   // -- Interaction & a11y -------------------------------------------------------
   .visually-hidden     { @include visually-hidden; }
 
+  // Forced colors removes box shadows. Restore a keyboard indicator above
+  // component rules, including the visible proxies for hidden native inputs.
+  @media (forced-colors: active) {
+    :focus-visible,
+    .switch input:focus-visible ~ .switch-track,
+    .segmented input:focus-visible + label {
+      outline: 2px solid Highlight;
+      outline-offset: 2px;
+    }
+
+    .switch-thumb { background: ButtonText; }
+    .segmented input:checked + label { text-decoration: underline; }
+  }
+
   // Skip-to-content link: hidden until focused, then pinned top-left so keyboard
   // users can jump past the nav. Place it as the first child of <body>.
   .skip-link { @include visually-hidden; }

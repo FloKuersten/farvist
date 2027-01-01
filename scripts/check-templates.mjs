@@ -97,8 +97,8 @@ async function noOverflow(page) {
   assert.ok(size.document <= size.width + 1, `horizontal overflow: ${JSON.stringify(size)}`);
 }
 
-test('all nine committed starters are reproducible, complete and integrity-pinned', async () => {
-  assert.equal(templateNames.length, 9);
+test('all ten committed starters are reproducible, complete and integrity-pinned', async () => {
+  assert.equal(templateNames.length, 10);
   assert.deepEqual((await readdir(new URL('templates/starters/', root))).sort(), templateNames.map(n => n + '.html').sort());
   for (const [name, html] of sources) {
     assert.equal(html, renderTemplate(name).html, `${name} export is stale`);
@@ -142,14 +142,14 @@ for (const name of templateNames) {
   });
 }
 
-test('gallery offers working previews, exact source and downloads for all nine templates', async () => {
+test('gallery offers working previews, exact source and downloads for all ten templates', async () => {
   const downloads = join(temporary, 'downloads');
   await mkdir(downloads);
   await pageFor(async page => {
     const session = await page.createCDPSession();
     await session.send('Page.setDownloadBehavior', { behavior: 'allow', downloadPath: downloads });
     await page.goto(site.origin + '/templates/', { waitUntil: 'load' });
-    assert.equal(await page.$$eval('[data-template-source]:not([hidden])', els => els.length), 9);
+    assert.equal(await page.$$eval('[data-template-source]:not([hidden])', els => els.length), 10);
     for (const name of templateNames) {
       const selector = `[data-template-source="${name}"]`;
       // Keyboard activation targets the intended card even while native focus
@@ -278,8 +278,8 @@ test('a delayed close event does not steal focus from the next template', async 
 test('preview and download remain available without JavaScript', async () => {
   await pageFor(async page => {
     await page.goto(site.origin + '/templates/');
-    assert.equal(await page.$$eval('.tpl-actions a[download]', els => els.length), 9);
-    assert.equal(await page.$$eval('.tpl-actions a[target="_blank"]', els => els.length), 9);
+    assert.equal(await page.$$eval('.tpl-actions a[download]', els => els.length), 10);
+    assert.equal(await page.$$eval('.tpl-actions a[target="_blank"]', els => els.length), 10);
     assert.equal(await page.$$eval('[data-template-source]:not([hidden])', els => els.length), 0);
     await noOverflow(page);
   }, { width: 390, javascript: false });
@@ -315,4 +315,40 @@ test('open source viewer passes accessibility checks and keeps background contro
     await page.keyboard.press('Escape');
     assert.equal(await page.$eval('[data-template-source="ai-addon"]', el => document.activeElement === el), true);
   }, { width: 390 });
+});
+
+test('settings starter validates, previews text safely, resets and keeps data local', async () => {
+  await pageFor(async page => {
+    await page.goto(pathToFileURL(join(temporary, 'settings', 'index.html')).href);
+    await page.$eval('#workspace-name', input => { input.value = '   '; input.dispatchEvent(new Event('input')); });
+    await page.click('#settings-apply');
+    assert.equal(await page.$eval('#workspace-name', input => input.checkValidity()), false);
+    assert.equal(await page.$eval('#preview-title', el => el.textContent), 'Northstar studio');
+    await page.$eval('#workspace-name', input => { input.value = '<img src=x onerror=alert(1)>'; input.dispatchEvent(new Event('input')); });
+    await page.select('#workspace-view', 'Projects');
+    await page.click('#workspace-hints');
+    await page.click('#settings-apply');
+    assert.equal(await page.$eval('#preview-title', el => el.textContent), '<img src=x onerror=alert(1)>');
+    assert.equal(await page.$('#preview-title img'), null);
+    assert.equal(await page.$eval('#preview-view', el => el.textContent), 'Projects');
+    assert.equal(await page.$eval('#preview-hints', el => el.textContent), 'Hidden');
+    assert.match(await page.$eval('#settings-status', el => el.textContent), /Nothing was saved/);
+    await page.click('button[type="reset"]');
+    await page.waitForFunction(() => document.getElementById('preview-title').textContent === 'Northstar studio');
+    await page.setViewport({ width: 320, height: 900 });
+    await noOverflow(page);
+    const client = await page.createCDPSession();
+    await client.send('Emulation.setEmulatedMedia', { features: [{ name: 'forced-colors', value: 'active' }, { name: 'prefers-reduced-motion', value: 'reduce' }] });
+    assert.equal(await page.$eval('.card', el => getComputedStyle(el).borderTopStyle), 'solid');
+    await page.focus('#workspace-name');
+    assert.equal(await page.$eval('#workspace-name', el => el.matches(':focus-visible')), true);
+    await noOverflow(page);
+    await page.reload();
+    assert.equal(await page.$eval('#workspace-name', el => el.value), 'Northstar studio');
+  });
+  await pageFor(async page => {
+    await page.goto(pathToFileURL(join(temporary, 'settings', 'index.html')).href);
+    assert.equal(await page.$eval('#settings-apply', el => el.disabled), true);
+    assert.match(await page.$eval('noscript', el => el.textContent), /does not submit data/);
+  }, { javascript: false });
 });

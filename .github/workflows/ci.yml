@@ -19,7 +19,7 @@ jobs:
         with:
           persist-credentials: false
 
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
         with:
           node-version: 24
           cache: npm
@@ -59,8 +59,8 @@ jobs:
         # Porcelain catches modified, deleted (orphaned) AND untracked outputs —
         # `git diff` alone misses the latter two.
         run: |
-          if [ -n "$(git status --porcelain -- dist assets/home.css assets/templates.css ai-context.json llms-full.txt skills ai .well-known context7.json '*.html')" ]; then
-            git status --porcelain -- dist assets/home.css assets/templates.css ai-context.json llms-full.txt skills ai .well-known context7.json '*.html'
+          if [ -n "$(git status --porcelain -- dist README.md assets/home.css assets/templates.css ai-context.json llms-full.txt skills ai .well-known context7.json '*.html')" ]; then
+            git status --porcelain -- dist README.md assets/home.css assets/templates.css ai-context.json llms-full.txt skills ai .well-known context7.json '*.html'
             echo "::error::dist/ or generated files are stale, orphaned, or uncommitted — run 'npm run build:all' and commit."
             exit 1
           fi
@@ -72,6 +72,13 @@ jobs:
         env:
           PUPPETEER_EXECUTABLE_PATH: /opt/google/chrome/chrome
         run: npm run check:home
+
+      - name: App starter and AI recipe regressions
+        env:
+          PUPPETEER_EXECUTABLE_PATH: /opt/google/chrome/chrome
+        run: |
+          npm run check:dashboard
+          npm run check:ai-recipes
 
       - name: Bundle-size budget
         run: npm run check:size

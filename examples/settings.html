@@ -1,0 +1,120 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Farvist — Workspace settings starter</title>
+  <meta name="description" content="Responsive workspace settings with labeled inputs, native validation and a local preview. No account or backend." />
+  <link rel="stylesheet" href="../dist/farvist.css?v=1.10.0" />
+  <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml" />
+  <style>
+    .settings-shell { max-width:76rem; margin-inline:auto; padding:1.25rem clamp(1rem,4vw,3rem) 4rem; }
+    .settings-header { display:flex; align-items:center; justify-content:space-between; gap:1rem; padding-block:.5rem 2rem; }
+    .settings-layout { display:grid; grid-template-columns:minmax(0,1fr) minmax(16rem,.55fr); gap:1.5rem; align-items:start; }
+    .settings-title { max-width:15ch; font-size:clamp(2.2rem,5vw,4rem); line-height:1.08; letter-spacing:-.045em; }
+    .settings-kicker { letter-spacing:.13em; text-transform:uppercase; font-size:.75rem; }
+    .settings-nav { display:flex; flex-wrap:wrap; gap:.5rem; margin-block:1.5rem 2rem; }
+    .settings-nav a { padding:.5rem .75rem; border-radius:.5rem; }
+    .settings-section { border:0; padding:0; margin:0 0 2rem; min-width:0; scroll-margin-top:1rem; }
+    .settings-section legend { float:none; width:auto; margin-bottom:1rem; font-size:1.15rem; font-weight:700; }
+    .settings-section .form-control, .settings-section .form-select { width:100%; }
+    .settings-preview { position:sticky; top:1.5rem; overflow-wrap:anywhere; }
+    .settings-preview dl { display:grid; grid-template-columns:1fr auto; gap:.5rem; }
+    .settings-preview dd { font-weight:600; }
+    .settings-preview .card-body::before { content:""; display:block; height:5rem; margin-bottom:1.5rem; border-radius:var(--fv-border-radius); background:repeating-radial-gradient(ellipse at 75% 175%, transparent 0 7px, var(--fv-glass-border) 8px 9px), var(--fv-gradient-primary); }
+    .settings-shell .btn { white-space:normal; }
+    .settings-nav a:first-child { padding-inline-start:0; }
+    @media (max-width:480px) { .settings-actions .btn { width:100%; } .settings-nav { gap:.25rem; } .settings-nav a { padding-inline:.4rem; } }
+    .settings-preview dd { margin:0 0 1rem; }
+    .settings-actions { display:flex; flex-wrap:wrap; gap:.75rem; }
+    .settings-note { min-height:3em; margin:1rem 0 0; }
+    .settings-shell footer a { text-decoration:underline; text-underline-offset:.2em; }
+    .settings-nav a:focus-visible { outline:2px solid currentColor; outline-offset:3px; }
+    @media (max-width:760px) { .settings-layout { grid-template-columns:minmax(0,1fr); } .settings-preview { position:static; } }
+    @media (prefers-reduced-motion:reduce) { .settings-shell *, .settings-shell *::before { animation:none !important; transition:none !important; scroll-behavior:auto !important; } }
+    @media (forced-colors:active) { .settings-shell :focus-visible { outline:2px solid Highlight; outline-offset:3px; } .settings-shell .card, .settings-nav a { border:1px solid CanvasText; } .settings-shell .btn { border:1px solid ButtonText; } }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to settings</a>
+  <div class="settings-shell">
+    <header class="settings-header">
+      <a class="navbar-brand" href="../index.html">◆ Farvist</a>
+      <button class="btn btn-glass btn-sm" type="button" data-fv-theme-toggle aria-label="Toggle light and dark theme"><svg class="icon" aria-hidden="true"><use href="../assets/icons/farvist-icons.svg#i-moon"/></svg> Theme</button>
+    </header>
+    <main id="main" tabindex="-1">
+      <p class="settings-kicker text-muted"><a href="../examples/dashboard.html">← Dashboard</a></p>
+      <h1 class="settings-title mb-3">Workspace settings</h1>
+      <p class="text-muted" style="max-width:42rem">Edit the sample workspace and apply your changes to the preview. Reloading restores the defaults.</p>
+      <nav class="settings-nav" aria-label="Settings sections"><a href="#workspace">Workspace</a><a href="#preferences">Preferences</a><a href="#preview">Preview</a><a href="../templates/">All starters <span aria-hidden="true">↗</span></a></nav>
+      <div class="settings-layout">
+        <div class="card"><div class="card-body">
+          <!-- method=dialog keeps this frontend demo from sending form values to a server. -->
+          <form id="settings-form" method="dialog" aria-describedby="form-help">
+            <p id="form-help" class="text-muted fs-sm mb-5">This demo works locally. No account is connected.</p>
+            <fieldset id="workspace" class="settings-section">
+              <legend>01 / Workspace</legend>
+              <div class="mb-4">
+                <label class="form-label" for="workspace-name">Workspace name <span class="text-muted">(required)</span></label>
+                <input class="form-control" id="workspace-name" name="workspaceName" value="Northstar studio" required maxlength="60" aria-describedby="name-help" />
+                <p id="name-help" class="text-muted fs-sm mt-2">Use a recognizable name, up to 60 characters.</p>
+              </div>
+              <div class="mb-4">
+                <label class="form-label" for="workspace-description">Description</label>
+                <textarea class="form-control" id="workspace-description" name="description" rows="3" maxlength="180" aria-describedby="description-help">A place for thoughtful product work.</textarea>
+                <p id="description-help" class="text-muted fs-sm mt-2">Optional. Keep it short; 180 characters maximum.</p>
+              </div>
+            </fieldset>
+            <fieldset id="preferences" class="settings-section">
+              <legend>02 / Preferences</legend>
+              <div class="mb-4"><label class="form-label" for="workspace-view">Default view</label><select class="form-select" id="workspace-view" name="view"><option>Overview</option><option>Projects</option><option>Activity</option></select></div>
+              <label class="d-flex align-items-center gap-2" for="workspace-hints"><input id="workspace-hints" name="hints" type="checkbox" checked /> Show helpful hints</label>
+              <p class="text-muted fs-sm mt-2">Include onboarding tips in the workspace.</p>
+            </fieldset>
+            <div class="settings-actions"><button id="settings-apply" class="btn btn-primary" type="submit" disabled>Apply to preview</button><button class="btn btn-glass" type="reset">Reset example</button></div>
+            <p id="settings-status" class="settings-note text-muted" role="status" aria-live="polite" aria-atomic="true">Preview is showing the example defaults.</p>
+            <noscript><p>JavaScript is required to update the preview. The form does not submit data.</p></noscript>
+          </form>
+        </div></div>
+        <aside id="preview" class="card settings-preview" aria-labelledby="preview-title" tabindex="-1"><div class="card-body">
+          <p class="settings-kicker text-muted">Local preview</p><h2 id="preview-title" class="h3">Northstar studio</h2><p id="preview-description" class="text-muted">A place for thoughtful product work.</p><hr />
+          <dl><dt>Default view</dt><dd id="preview-view">Overview</dd><dt>Helpful hints</dt><dd id="preview-hints">Shown</dd></dl>
+          <a class="btn btn-glass btn-sm" href="../docs/#app-patterns">Build with these patterns <span aria-hidden="true">↗</span></a>
+        </div></aside>
+      </div>
+    </main>
+    <footer class="text-muted fs-sm mt-6">Free MIT starter. Keep the copyright and permission notices when copying. <a href="../pro/LICENSE-PRO.txt">Read the MIT License</a>.</footer>
+  </div>
+  <script src="../assets/farvist.js?v=1.10.0" defer></script>
+  <script>
+    (() => {
+      const form = document.getElementById('settings-form');
+      const name = document.getElementById('workspace-name');
+      const description = document.getElementById('workspace-description');
+      const view = document.getElementById('workspace-view');
+      const hints = document.getElementById('workspace-hints');
+      const status = document.getElementById('settings-status');
+      const render = () => {
+        document.getElementById('preview-title').textContent = name.value.trim();
+        document.getElementById('preview-description').textContent = description.value.trim() || 'No description provided.';
+        document.getElementById('preview-view').textContent = view.value;
+        document.getElementById('preview-hints').textContent = hints.checked ? 'Shown' : 'Hidden';
+      };
+      name.addEventListener('input', () => name.setCustomValidity(''));
+      form.addEventListener('submit', event => {
+        event.preventDefault();
+        name.setCustomValidity(name.value.trim() ? '' : 'Enter a workspace name.');
+        if (!form.reportValidity()) return;
+        render();
+        if (matchMedia('(max-width: 760px)').matches) document.getElementById('preview').focus();
+        status.textContent = 'Preview updated. Nothing was saved or sent to a server.';
+      });
+      form.addEventListener('reset', () => {
+        name.setCustomValidity('');
+        requestAnimationFrame(() => { render(); status.textContent = 'Example defaults restored. Nothing was saved.'; });
+      });
+      document.getElementById('settings-apply').disabled = false;
+    })();
+  </script>
+</body>
+</html>

@@ -2,6 +2,20 @@
 
 All notable changes to Farvist are documented here. Versions follow [SemVer](https://semver.org).
 
+## [1.10.0] — 2027-01-01
+
+### App starters and builder patterns
+- Restore visible keyboard outlines in forced colors, including switch and segmented-control proxies. Keep the AI add-on scoped to its own controls.
+- Upgrade the dashboard with responsive navigation, real local project search/filtering and a validated create-project flow. Demo data remains in the page; no backend is connected.
+- Add a portable workspace-settings starter with labeled inputs, native validation, safe text previews and reset behavior. The template gallery now offers ten MIT-licensed HTML downloads.
+- Add accessible navigation, form, card and theme recipes to the machine-readable catalog, with shared quickstart examples in human and agent documentation.
+- Separate consumer installation from repository development instructions. Keep existing framework APIs and all ten free MIT blocks compatible.
+- Add browser regressions for app interactions, mobile layouts, keyboard focus, motion preferences and forced colors; audit the two new settings routes for accessibility.
+
+### Maintenance
+- Test and update Stylelint 18, its SCSS standard configuration and Puppeteer 26 together on Node 24. Remove an obsolete, already-disabled Stylelint rule; retain active lint/security checks.
+- Refresh locked development dependencies and pinned GitHub Actions, resolving the development-only audit findings.
+
 ## [1.9.1] — 2026-12-01
 
 ### Documentation and licensing clarity

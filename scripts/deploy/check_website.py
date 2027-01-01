@@ -226,7 +226,8 @@ class DeploymentTests(unittest.TestCase):
         receipt = {'changed': False, 'commit': manifest['commit'], 'revision': 0}
         environment = {'WEBSITE_SSH_HOST': 'example.invalid', 'WEBSITE_SSH_KEY': 'fixture',
                        'WEBSITE_SSH_KNOWN_HOSTS': 'fixture'}
-        with patch.dict(os.environ, environment), patch.object(website.subprocess, 'check_output',
+        # Restoring os.environ in place drops empty Git config values on Windows.
+        with patch.object(os, 'environ', {**os.environ, **environment}), patch.object(website.subprocess, 'check_output',
                 return_value=json.dumps(receipt).encode()), patch.object(website, 'public_verify') as verify:
             website.transfer(self.base)
         expected = dict(manifest)
@@ -241,7 +242,7 @@ class DeploymentTests(unittest.TestCase):
         receipt = {'changed': True, 'commit': manifest['commit']}
         environment = {'WEBSITE_SSH_HOST': 'example.invalid', 'WEBSITE_SSH_KEY': 'fixture',
                        'WEBSITE_SSH_KNOWN_HOSTS': 'fixture'}
-        with (patch.dict(os.environ, environment), patch.object(website.subprocess, 'check_output',
+        with (patch.object(os, 'environ', {**os.environ, **environment}), patch.object(website.subprocess, 'check_output',
                 return_value=json.dumps(receipt).encode()), patch.object(website.subprocess, 'run') as rollback,
                 patch.object(website, 'public_verify') as verify):
             with self.assertRaisesRegex(ValueError, 'support website revisions'):
